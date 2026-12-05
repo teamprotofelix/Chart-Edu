@@ -1,95 +1,251 @@
-# CHART ATLAS 2.0 — 차트 읽는 눈을 기르다
+<p align="center"><img src="favicon.svg" width="88" alt="CHART ATLAS icon"></p>
 
-`https://chart-edu.moip.ai.kr/` 배포를 목표로 만든 **순수 정적 한국어 주식 차트·금융상품 교육 아카데미**입니다. 기존 1.0 사이트의 레이아웃·WebP 아트워크·차트 실습실을 유지하며, 초보부터 전문가까지의 학습 경로와 캔들 문제은행, ETF·커버드콜·배당·선물 학습 및 시뮬레이터를 확장했습니다.
+<h1 align="center">CHART ATLAS — Chart-Edu</h1>
+<p align="center"><strong>Learn to Read the Market, Not to Predict It.</strong></p>
+<p align="center">Financial Literacy · Technical Analysis · Interactive Experiments · Risk Awareness</p>
+<p align="center"><a href="https://chart-edu.moip.ai.kr/">Enter the Academy</a> · <a href="#the-learning-experience">Explore the Curriculum</a> · <a href="#financial-product-laboratory">Financial Product Laboratory</a></p>
 
-> 교육용 프로젝트입니다. 투자 추천, 실시간 시세, 수익 보장, 자동거래 기능이 없습니다. 법률·세금·상품 규격은 시점과 상품별로 다를 수 있으므로 실제 투자 전 해당 상품의 최신 설명서·공시와 거래소 안내를 확인하세요.
+<p align="center"><img src="assets/observatory-hero.webp" width="850" alt="Conceptual financial chart observatory artwork"></p>
 
-## 주요 기능
+## About CHART ATLAS
 
-| 기능 | 구성 |
-|---|---|
-| 난이도별 커리큘럼 | **80개** 한국어 레슨 (초급·중급·고급 필터, 카테고리 및 검색, 개별 이해 확인) |
-| 캔들 도감 | **12개** 패턴, SVG 시각 도식, 선행 추세와 후속 확인 설명 |
-| 캔들 문제은행 | **75문제**: 그림 12, 문맥·확인·오해 48, OHLC 계산 15. 난이도·유형 선택, 10/20/전체 무작위 출제, 오답 재학습 |
-| 차트 실습 | **4개 가상 시장 시나리오** × **3·5·9분봉**, SMA/EMA/VWAP/볼린저·거래량, RSI/MACD/스토캐스틱/ADX/ATR%/CMF/OBV, 과거 시점 탐색 |
-| 금융상품 레슨 | ETF/ETN, NAV/괴리율, 배당·분배·배당락, 인버스/레버리지, 선물·증거금, 콜·풋 옵션, 커버드콜·타겟 커버드콜, 채권/리츠/환헤지, 옵션 그릭스 |
-| 계산 실험실 | **4종** — 커버드콜 주식 보유 대비 만기손익, 분배금 전후 NAV·현금, 가상 선물 롱/숏 및 증거금, 일간 레버리지/인버스 복리 |
-| 종합 챌린지 | 초급·중급·고급·ETF/배당/선물/커버드콜 4개 코스, 각 12문제 풀이 |
-| 용어사전 | **80개** 단어 검색 |
-| 진도 | 레슨 완료 여부와 캔들 풀이·오답만 브라우저 `localStorage`에 저장. 서버 전송 없음 |
-| 이미지 | 기존에서 제작된 현지 `WebP` 일러스트 **4개**, SVG/Canvas 차트, 외부 폰트·CDN 필요 없음 |
+**CHART ATLAS** is a browser-based financial education academy designed to help learners understand stock charts, technical indicators, financial products and investment risk through structured lessons, visual explanations and hands-on numerical experiments.
 
-## GitHub Pages 배포
+Rather than promising to predict price movements, the academy teaches learners to ask better questions: Is there a trend? What is its direction and strength? Do the indicators agree? Has a pattern been confirmed? What evidence is missing, and under what conditions would an interpretation change?
 
-1. 압축을 해제하고 **압축을 푼 폴더 안의 파일 전체를 저장소 루트**에 업로드합니다. `index.html`이 루트에 있어야 합니다.
-2. GitHub 저장소 → **Settings → Pages → Build and deployment** → Deploy from a branch → `main` / `/(root)` → Save.
-3. Pages에서 안내하는 `https://<계정>.github.io/<저장소>/` 주소로 초기 동작을 점검합니다.
-4. DNS 관리 화면에서 `chart-edu.moip.ai.kr`의 **CNAME** 레코드를 GitHub Pages 호스트(`<계정>.github.io`)로 설정합니다. DNS 대상은 **실제 사용하는 GitHub 계정**으로 수정해야 하며 IP 주소/다른 사이트를 무작정 복사하지 마세요.
-5. 저장소 Pages 설정 → **Custom domain**에 `chart-edu.moip.ai.kr`를 입력합니다. 배포본에는 정확히 이 도메인의 `CNAME` 파일이 포함되어 있습니다.
-6. DNS와 도메인 검증 후 **Enforce HTTPS**를 활성화합니다. 보안 및 도메인 소유권을 위해 공식 GitHub Pages 가이드도 확인하세요.
+The current release, **V2.1 — Visual Learning Upgrade**, builds on the V2.0 financial curriculum with higher-resolution artwork, lesson-specific visual explanations, quick concept cards and improved mobile presentation.
 
-일반적인 정적 웹호스팅에서도 같은 파일 구성이 동작합니다. 로컬에서 `index.html` 직접 실행도 가능하도록 외부 CDN 의존 없이 작성했습니다. 단, 브라우저별 로컬 파일 보안 정책 차이가 있을 수 있으므로 실제 공개 환경은 HTTPS 호스팅에서 최종 확인해야 합니다.
+**Website:** [chart-edu.moip.ai.kr](https://chart-edu.moip.ai.kr/)  
+**Application language:** Korean. This English README introduces the project to international learners and developers; it does not imply that the lessons have been translated.
 
-## 구조
+> [!IMPORTANT]
+> This is an educational project, not an investment advisory service. All chart prices and calculator inputs are hypothetical. No live market feeds, recommendations, guaranteed returns, brokerage connections or automated orders are provided. Check applicable laws, taxes, current product disclosures and exchange specifications independently.
 
-```text
-chart-edu-site/
-├── index.html
-├── styles.css
-├── academy.css
-├── js/
-│   ├── lessons.js          # 기존 43개 레슨, 12개 패턴, 42개 용어
-│   ├── academy-content.js  # 새 37개 레슨, 38개 용어, 공식 참고자료
-│   ├── indicators.js       # 가상 시세·기술지표 계산
-│   ├── finance-formulas.js # 독립 테스트 가능한 4개 모의 금융 계산식
-│   ├── app.js              # 레슨·차트·종합 챌린지 UI
-│   └── academy.js          # 상품 실습 UI + 75문항 캔들 훈련 UI
-├── assets/
-│   ├── observatory-hero.webp
-│   ├── observatory-lab.webp
-│   ├── explore-hero.webp
-│   └── explore-lab.webp
-├── tests/
-│   ├── smoke.cjs
-│   └── academy.cjs
-├── CNAME
-├── favicon.svg
-└── .nojekyll
+## The learning experience
+
+| Learning resource | Current scope |
+| --- | --- |
+| Structured curriculum | 80 lessons across beginner, intermediate and advanced levels |
+| Candlestick field guide | 12 illustrated patterns with context and confirmation |
+| Candlestick question bank | 75 exercises, including visual recognition, contextual interpretation and OHLC arithmetic |
+| Interactive chart laboratory | Four synthetic market scenarios across 3-, 5- and 9-minute bars |
+| Financial product laboratory | Four interactive numerical calculators |
+| Comprehensive challenges | Four tracks, each with 12 questions |
+| Glossary | 80 searchable financial and technical-analysis terms |
+| Visual learning | Lesson-specific chart sketches, indicator diagrams, product diagrams and concept cards |
+
+### Three levels of learning
+
+| Level | Selected topics |
+| --- | --- |
+| Beginner | OHLC, candle bodies and wicks, volume, basic trends, support and resistance, moving averages, ETF fundamentals |
+| Intermediate | Momentum, trend strength, volatility, money flow, multi-timeframe interpretation, NAV, dividends, futures and option basics |
+| Advanced | Ichimoku, volume-at-price concepts, order books, option Greeks, expected value, walk-forward evaluation, risk and product-structure limitations |
+
+The curriculum also covers ETFs and ETNs, premiums and discounts to NAV, inverse and leveraged products, currency hedging, bonds, REITs, covered calls and target covered-call structures.
+
+Use category and difficulty filters, search for lessons, open the accompanying illustrations and answer each lesson's comprehension question. The site links terminology to related lessons. Progress is stored locally when browser storage is available.
+
+## Interactive chart laboratory
+
+<p align="center"><img src="assets/observatory-lab.webp" width="850" alt="Conceptual chart analysis laboratory artwork"></p>
+
+The chart laboratory generates deterministic synthetic OHLCV data using a seeded pseudorandom generator. Four market scenarios illustrate rising trends, falling trends, sideways noise and trend reversals.
+
+Select a 3-, 5- or 9-minute interval, toggle overlays, change the oscillator and move the replay slider to examine earlier points in the simulated market. Each synthetic dataset contains two 390-minute sessions. Aggregation respects session boundaries and omits incomplete trailing bars.
+
+The chart uses the Korean-market convention: **red for rising candles and blue for falling candles**. This differs from common green/red conventions used in other markets.
+
+### Implemented technical indicators
+
+| Indicator | Educational purpose |
+| --- | --- |
+| SMA / EMA | Compare smoothed price levels and trend behavior |
+| VWAP | Observe the volume-weighted average price, reset by synthetic session |
+| Bollinger Bands | Explore volatility around a moving average |
+| Volume | Observe traded-volume patterns in the simulated data |
+| RSI | Explore relative momentum and its limitations |
+| MACD | Compare moving-average relationships, signal line and histogram |
+| Slow Stochastic | Examine the close relative to its recent price range |
+| ADX and directional movement | Distinguish trend strength from direction |
+| ATR% | Express average true range relative to price |
+| CMF | Explore volume-weighted buying/selling pressure proxies |
+| OBV | Examine cumulative signed volume |
+
+The implementation is contained in [js/indicators.js](js/indicators.js), including indicator warm-up periods and session-based VWAP. Indicator values are educational calculations rather than validated trading signals.
+
+The purpose of replay is to practice reasoning from information available at a selected point, not to demonstrate historical trading performance. Synthetic data cannot establish that a trading strategy has an edge in real markets.
+
+## Candlestick training
+
+The field guide explains 12 patterns using SVG illustrations, prior-trend context and subsequent confirmation. A familiar shape alone is not sufficient evidence to determine a future price direction.
+
+The 75-question practice bank consists of:
+
+- 12 illustrated pattern-recognition questions.
+- 48 questions on context, confirmation and common misconceptions.
+- 15 OHLC arithmetic questions.
+
+Learners can select difficulty, question type and a randomized session of 10, 20 or all eligible questions. Review missed questions and revisit the relevant concepts. The separate comprehensive challenge offers beginner, intermediate, advanced and financial-product tracks, each containing 12 questions.
+
+## Financial product laboratory
+
+<p align="center">
+  <img src="assets/explore-hero.webp" width="48%" alt="Conceptual financial education artwork">
+  <img src="assets/explore-lab.webp" width="48%" alt="Conceptual financial experimentation artwork">
+</p>
+
+The academy connects financial-product terminology with four interactive calculators. All calculations are hypothetical and intentionally simplified.
+
+| Experiment | What it demonstrates |
+| --- | --- |
+| Covered call | Compare stock-only and covered-call profit or loss at option expiration |
+| Fund distribution | Compare theoretical ex-distribution NAV, received cash and total value |
+| Futures | Calculate hypothetical long/short profit or loss, notional value and initial margin |
+| Daily leverage and inverse | Explore compounding and path dependence over two daily returns |
+
+### 1. Covered call payoff
+
+For one share-equivalent fully covered by a short call and held to a single expiration, the simplified profit/loss per share is:
+
+```math
+\Pi_{\mathrm{covered}}=S_T-S_0+p-\max(S_T-K,0)
 ```
 
-## 안전성 및 오해 방지
+Here S₀ is the initial stock price, Sₜ the terminal stock price, p the option premium and K the strike price. The model illustrates capped upside, premium income and retained downside exposure.
 
-- **실제 주가, 투자계좌, 증권사 API, 주문, 로그인, 서드파티 분석 스크립트 없음.** 사이트는 자체 파일과 사용자 브라우저에서만 동작합니다.
-- 캔들·기술지표의 모양이나 숫자는 수익을 보장하지 않습니다. 패턴의 맥락·반례·봉 확정 여부를 함께 교육합니다.
-- **커버드콜 모의 계산기**: `만기손익 = ST − S0 + 프리미엄 − max(ST − 행사가, 0)`의 한 번 만기 보유/옵션 100% 매도 단순 모델입니다. 옵션 프리미엄과 행사가를 독립적으로 조절하므로 실제 시장에서 성립하지 않는 조합도 선택될 수 있습니다. 실제 ETF는 매도비중, 롤·환율·분배·비용 등이 달라집니다.
-- **배당·분배금 계산기**: 분배락 직후 **다른 시장 변화가 없고 세금·비용이 없는 단순 이론 예시**입니다. 현금 수령이 즉각적인 부의 증가를 뜻하는 것은 아닙니다. 원금 성격의 환급 여부·분배금 보장 여부에 주의하세요.
-- **선물 계산기**: 승수(기본 1만원/포인트), 증거금률(기본 10%)은 **실제 상품의 거래 규격이 아닌 가상값**입니다. 선물 손실은 증거금을 초과할 수 있습니다. 실제 규격은 KRX 등에서 확인하세요.
-- **레버리지 계산기**: `100×(1+k·r₁)×(1+k·r₂)` 단순 일간 목표배수입니다. 상품의 실제 추적오차·비용·선물 롤 등의 영향은 반영하지 않습니다.
-- **배당락·과세**: 나라·시장·계좌·상품마다 다릅니다. 실제 날짜나 세율은 정적으로 고정하지 않았습니다.
-- 로컬 학습 진도와 오답은 브라우저에만 저장하며 '문제 기록 초기화' 버튼으로 지울 수 있습니다. 같은 기기라도 브라우저 프로필·시크릿 모드에 따라 지속 저장되지 않을 수 있습니다.
+It does not model early exercise, interim option prices, taxes, fees, rolling, partial overwrite ratios or currency exposure. Independently adjustable inputs may produce combinations that would not be available in actual option markets. Actual covered-call funds have product-specific mechanics and risks.
 
-## 테스트
+### 2. Distributions and NAV
 
-Node.js 설치 환경에서:
+With no other market movement, taxes or costs, a theoretical per-unit distribution D reduces NAV from N to N − D, while the investor receives D in cash. The immediate combined value is unchanged under these assumptions.
 
-```bash
+The experiment distinguishes distributions from total return. A distribution is not necessarily investment profit, guaranteed income or an increase in wealth. Some distributions may include a return of capital.
+
+### 3. Futures and margin
+
+The calculator uses the following simplified relationships:
+
+- Notional value = entry price × contract multiplier × contract count.
+- Initial margin = notional value × assumed margin rate.
+- Long P/L = (exit price − entry price) × multiplier × contract count.
+- Short P/L = the negative of the corresponding long P/L.
+
+The default multiplier of KRW 10,000 per point and margin rate of 10% are fictional teaching parameters, not actual contract specifications. Losses may exceed initial margin. Real futures contracts involve product-specific terms, margin changes, daily settlement and potential liquidation.
+
+### 4. Daily leveraged and inverse returns
+
+For two daily underlying returns r₁ and r₂ (expressed as decimals), starting value 100 and daily target multiple k:
+
+```math
+V_2=100(1+kr_1)(1+kr_2)
+```
+
+The calculator compares k = 1, −1 and 2. It illustrates why the compounded return of a daily-reset product is not generally equal to the target multiple of the underlying asset's cumulative return. Actual product expenses, tracking differences, derivative rolls and other effects are excluded.
+
+The four independently testable functions are implemented in [js/finance-formulas.js](js/finance-formulas.js).
+
+## Educational philosophy
+
+CHART ATLAS emphasizes a disciplined interpretation process rather than automatic buy/sell decisions.
+
+```mermaid
+flowchart TD
+    A[Observe price and volume] --> B[Identify market context]
+    B --> C[Compare trend, momentum and volatility]
+    C --> D[Check agreement and conflicting signals]
+    D --> E[Look for confirmation and counterexamples]
+    E --> F{Is the evidence sufficient?}
+    F -->|No| G[Defer interpretation]
+    F -->|Yes| H[Document a conditional interpretation]
+    H --> I[Review assumptions and risk]
+    G --> I
+```
+
+Patterns and indicators describe aspects of market behavior. They do not guarantee future returns. Multiple indicators may use the same underlying price data and should not automatically be treated as independent evidence.
+
+## Privacy and technical architecture
+
+CHART ATLAS is a static HTML, CSS and JavaScript application. Its lessons, charts, quizzes and financial formulas are bundled locally. No runtime package installation, external CDN, font service, trading API, account or backend is required.
+
+Lesson completion is stored under the established `chart-atlas.completed.v1` browser key. Candlestick practice totals and missed questions use `chart-atlas.dojo.v2`. Practice history can be reset using the application controls. Browser storage is origin- and profile-specific and may be unavailable or cleared.
+
+```text
+Chart-Edu/
+├── index.html              # Academy navigation and learning sections
+├── styles.css              # Core layout and design
+├── academy.css             # Product and visual learning interfaces
+├── js/
+│   ├── lessons.js          # Original 43 lessons, 12 patterns and 42 terms
+│   ├── academy-content.js  # 37 additional lessons, 38 terms and references
+│   ├── indicators.js       # Synthetic OHLCV and indicator calculations
+│   ├── finance-formulas.js # Four educational calculator models
+│   ├── app.js              # Lesson, chart and challenge interactions
+│   └── academy.js          # Product calculators and candlestick training
+├── assets/                 # Four bundled WebP concept illustrations
+├── tests/
+│   ├── smoke.cjs           # Core data and indicator checks
+│   └── academy.cjs         # Curriculum and financial formula checks
+├── RELEASE_NOTES.md        # Version history and recorded validation
+├── favicon.svg
+├── CNAME                   # chart-edu.moip.ai.kr
+└── .nojekyll               # Static GitHub Pages publication
+```
+
+### Run locally
+
+With Git and Python 3 installed:
+
+```sh
+git clone https://github.com/teamprotofelix/Chart-Edu.git
+cd Chart-Edu
+python -m http.server 8000
+```
+
+Open [http://localhost:8000/](http://localhost:8000/). No build step is required. Opening `index.html` directly may also work, subject to browser local-file restrictions. External educational reference links require internet access.
+
+### Deploy with GitHub Pages
+
+Use **Settings → Pages → Deploy from a branch → main → /(root)** for branch-based publishing. Keep the existing `CNAME` and `.nojekyll` files. For a custom domain, configure DNS to the appropriate GitHub Pages host, verify the domain and enable HTTPS when available.
+
+The configured custom domain is `chart-edu.moip.ai.kr`. A repository commit alone does not establish successful DNS, HTTPS or production deployment.
+
+## Testing and validation
+
+With Node.js installed, run from the repository root:
+
+```sh
 node tests/smoke.cjs
 node tests/academy.cjs
 ```
 
-또한 Chromium 브라우저로 데스크톱(1440px), 모바일(390px)의 메뉴, 모달, 퀴즈, 계산기, 레슨 필터를 동작 점검했습니다. **실제 GitHub Pages 배포 및 DNS 반영 후의 외부 기기 확인은 별도 필요**합니다.
+The existing tests cover curriculum counts and IDs, question validity, synthetic OHLCV constraints, four scenarios across three timeframes, selected indicator values, calculator examples, local references and the custom domain.
 
-## 참고한 공식 교육 자료
+The [release notes](RELEASE_NOTES.md) record historical Chromium UI checks at 320, 390, 768, 1024 and 1440 pixels, and a simulation answering all 75 candlestick questions. These are documented prior results, not a fresh browser test for this README. Actual GitHub Pages hosting, DNS/HTTPS and physical-device behavior require separate validation.
 
-교육 페이지 하단에도 원문 링크가 있습니다.
+## Educational references
 
-1. [SEC Investor.gov: Fund Distributions (2026-08-19)](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/fund-distributions-investor-bulletin) — 분배, NAV, 원금 환급, 총수익.
-2. [SEC Investor.gov: Exchange-Traded Funds](https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-2) — ETF 구조와 거래 특성.
-3. [Options Industry Council: Covered Call](https://www.optionseducation.org/strategies/all-strategies/covered-call-buy-write) — 옵션 매도의 상승 제한·하방 위험.
-4. [CME: Margin — Know What's Needed](https://www.cmegroup.com/education/courses/introduction-to-futures/margin-know-what-is-needed) — 선물 증거금과 청산.
-5. [KRX KIND 국내 ETF 상품 정보 예시](https://kind.krx.co.kr/disclosure/etfisudetail.do?method=searchEtfIsuSummary&strIsurCd=28948) — 국내 커버드콜 ETF의 설명·공시.
-6. [SEC Investor.gov: Ex-Dividend Dates](https://www.investor.gov/introduction-investing/investing-basics/glossary/ex-dividend-dates-when-are-you-entitled-stock-and) — 미국 기준 배당락 기초. 국내 일정과 혼용하지 마세요.
+The following resources are linked in the existing curriculum and prior documentation. Consult their original, current versions for jurisdiction-specific details.
 
-## 라이선스·이미지
+- [SEC Investor.gov — Fund Distributions](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/fund-distributions-investor-bulletin)
+- [SEC Investor.gov — Exchange-Traded Funds](https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-2)
+- [Options Industry Council — Covered Call](https://www.optionseducation.org/strategies/all-strategies/covered-call-buy-write)
+- [CME Group — Margin: Know What's Needed](https://www.cmegroup.com/education/courses/introduction-to-futures/margin-know-what-is-needed)
+- [KRX KIND — Example ETF Disclosure](https://kind.krx.co.kr/disclosure/etfisudetail.do?method=searchEtfIsuSummary&strIsurCd=28948)
+- [SEC Investor.gov — Ex-Dividend Dates](https://www.investor.gov/introduction-investing/investing-basics/glossary/ex-dividend-dates-when-are-you-entitled-stock-and)
 
-웹사이트 교육 설명문과 자체 작성 코드/스타일은 이 배포 패키지용입니다. 4개 WebP는 이 프로젝트를 위해 생성한 비(非)실제시세 콘셉트 아트워크입니다. 출처 사이트의 본문/사진은 패키지에 복제하지 않고 링크만 제공합니다.
+US and Korean market rules are not interchangeable. The site does not fix actual tax rates or ex-dividend dates for individual investments. Product-specific disclosures and exchange rules take precedence over simplified illustrations.
+
+## Contributing and responsible use
+
+CHART ATLAS welcomes improvements from financial educators, technical-analysis researchers, developers and learners worldwide. Useful contributions include clearer explanations, independent formula checks, additional counterexamples, accessibility, localization and educational visualizations.
+
+Open a [GitHub issue](https://github.com/teamprotofelix/Chart-Edu/issues) or submit a reviewed pull request. Preserve existing lesson IDs, local progress compatibility, clear labeling of synthetic data and the educational—not execution-oriented—scope of the application.
+
+The four WebP images are conceptual artwork, not actual price charts. External educational resources are linked rather than reproduced. No repository-wide license file was identified in the current root; public repository visibility does not itself grant blanket reuse rights.
+
+---
+
+<p align="center"><strong>Ask not only where the market might go, but what the evidence actually shows.</strong></p>
+<p align="center">CHART ATLAS · Financial Education Academy · TeamProtoFelix</p>
+<p align="center"><a href="https://chart-edu.moip.ai.kr/">Start learning</a></p>
