@@ -13,7 +13,7 @@ export function checkedState(x){
   ids.add(r.id);let last=0;const versions=r.versions.map(v=>{if(!v||!Number.isSafeInteger(v.version)||v.version<=last)throw Error('전략 버전 순서 오류');last=v.version;return {version:v.version,definition:validateDefinition(v.definition)};});return {id:r.id,versions};
  });
  if(x.schemaVersion===2&&(!x.attempts||typeof x.attempts!=='object'||Array.isArray(x.attempts)))throw Error('평가 기록 오류');
- for(const [id,v] of Object.entries(x.attempts??{})){if(!byId(id)||!Array.isArray(v)||v.length>4||v.some(a=>typeof a!=='boolean'))throw Error('평가 기록 오류');attempts[id]=v.slice();}
+ for(const [id,v] of Object.entries(x.attempts??{})){if(!byId(id)||!Array.isArray(v)||v.length>4||v.some(a=>a!==null&&typeof a!=='boolean'))throw Error('평가 기록 오류');attempts[id]=v.slice();}
  const out={schemaVersion:2,favorites:[...new Set(x.favorites)],completed:[...new Set(x.completed)],notes,records,attempts};
  if(new TextEncoder().encode(JSON.stringify(out)).length>650000)throw Error('전략 기록 저장 한도 650KB');
  return out;
