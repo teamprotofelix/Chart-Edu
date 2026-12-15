@@ -1,3 +1,9 @@
+# v2.4.0 — Advanced Chart Observatory (review candidate; not released)
+- Independent chart studio: 10 timeframes, six chart types, 20 seeded scenarios, 40 output series (not 40 independent indicator families), 15 drawing types, 40 pattern entries and 22 automatic shape rules.
+- Shared analysis cutoff across up to four charts, rule-based structure and support/resistance candidates, four optional projected 3D views, 40 lesson links and 50 numeric chart exercises.
+- Mapped local CSV/JSON import, explicit chart settings and hash-bound drawing persistence, PWA cache integration.
+- Existing learning keys and Pages domain preserved. Acceptance status and limitations: docs/OBSERVATORY_DRAFT.md.
+
 # v2.3.0 — Expanded Investment Academy (unreleased draft)
 180 lessons; 200 glossary terms; six courses; six new experiments; session assessments; paired cases; local storage compatibility maintained by design. Not release-ready pending test and financial/content review; see draft test report.
 
@@ -50,3 +56,5 @@
 - Local progress and validated backup/restore, reset, recent learning.
 - Installable PWA shell, offline cache, relative paths.
 - Manual CI and local checks. See verification report for unresolved runtime checks.
+
+Observatory draft 2: adds drawing tools with data coordinates and JSON export/import; browser acceptance pending.

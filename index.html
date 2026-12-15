@@ -28,6 +28,8 @@
   <script type="module" src="js/foundation/main.mjs"></script>
   <script type="module" src="js/foundation/pwa.mjs"></script>
   <script type="module" src="js/expanded-ui.mjs"></script>
+  <link rel="stylesheet" href="css/observatory.css">
+  <script type="module" src="js/observatory/studio.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -41,7 +43,7 @@
     </a>
     <nav aria-label="주요 메뉴" class="top-nav">
       <a href="#curriculum" data-nav="curriculum">커리큘럼</a>
-      <a href="#laboratory" data-nav="laboratory">차트 실습실</a>
+      <a href="#laboratory" data-nav="laboratory">차트 실습실</a> <a href="#observatory">고급 관측소</a>
       <a href="#patterns" data-nav="patterns">캔들 도감</a>
       <a href="#dojo" data-nav="dojo">캔들 문제은행</a>
       <a href="#products" data-nav="products">ETF·선물</a>
@@ -51,7 +53,7 @@
     <button id="mobile-menu" class="menu-button" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span><span></span></button>
     <a class="header-cta" href="#academy-rooms">교육관 <span aria-hidden="true">↗</span></a>
   </header>
-  <nav class="mobile-nav" id="mobile-nav" aria-label="모바일 메뉴" hidden>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="모바일 메뉴" hidden><a href="#observatory">고급 관측소</a>
     <a href="#academy-rooms">8개 전문 교육관</a>
     <a href="#curriculum">커리큘럼</a><a href="#laboratory">차트 실습실</a><a href="#patterns">캔들 도감</a><a href="#dojo">캔들 문제은행</a><a href="#products">ETF·선물</a><a href="#challenge">실전 챌린지</a><a href="#glossary">용어 사전</a>
   </nav>
@@ -206,7 +208,29 @@
     <section id="glossary" class="section glossary-section" aria-labelledby="glossary-title"><div class="container"><div class="section-kicker"><span>06</span> REFERENCE DESK</div><div class="section-row"><div><h2 class="section-heading" id="glossary-title">헷갈리는 용어, <em>한 번에.</em></h2><p class="section-lead">낯선 용어는 검색하고, 연결된 레슨에서 문맥까지 확인하세요.</p></div><label class="search-wrap"><span aria-hidden="true">⌕</span><input id="glossary-search" type="search" placeholder="용어 검색" aria-label="용어 사전 검색"></label></div><div class="foundation-toolbar"><label>교육 분야<select id="glossary-category"><option value="0">전체</option></select></label><label>정렬<select id="glossary-sort"><option value="ko">가나다순</option><option value="en">영문순</option></select></label><label><input type="checkbox" id="glossary-favorites-only"> 즐겨찾기만</label></div><div id="glossary-recent" class="foundation-toolbar" aria-label="최근 검색"></div><div id="glossary-grid" class="glossary-grid"></div></div></section>
 
     <section class="final-banner section container"><div class="final-art"></div><div class="final-content"><div class="section-kicker"><span>∞</span> A BETTER QUESTION</div><h2>“오를까요?”보다,<br><em>“무엇을 확인해야 할까요?”</em></h2><p>추세는 존재하는가. 방향은 어디인가. 강도는 충분한가. 지속되는가. 전환은 확인되었는가.</p><a href="#curriculum" class="btn btn-primary">첫 번째 레슨으로 돌아가기 ↗</a></div></section>
-  </main>
+  
+<section id="observatory" class="section container" aria-labelledby="obs-title">
+ <div class="section-kicker">ADVANCED CHART OBSERVATORY · 개발 중</div>
+ <h2 class="section-heading" id="obs-title">시장 구조를 관찰하는 <em>차트 스튜디오</em></h2>
+ <p>교육용 독립 모듈 초안. 실제 투자 신호가 아닙니다. 기존 실습실은 그대로 유지됩니다.</p>
+ <div class="obs-tools"><label>데이터 범위<select id="obs-dataset-kind"><option value="minute">분봉 · 65거래일</option><option value="daily">독립 일봉 · 가상 5년</option></select></label><label>시나리오 <select id="obs-scenario"></select></label><label>Seed <input type="number" id="obs-seed" value="123" min="1" max="4294967295"></label><button id="obs-regenerate" type="button">생성</button><label>시간봉 <select id="obs-frame"></select></label><label>차트 <select id="obs-type"></select></label><label>지표 <select id="obs-indicator"></select></label><label>기간 <input id="obs-period" type="number" value="20" min="2" max="200"></label></div>
+ <p id="obs-source" role="status"></p><div class="obs-tools"><button id="obs-dataset-save">데이터 기기 저장</button><button id="obs-dataset-load">저장 데이터 복원</button><button id="obs-dataset-delete">저장 데이터 삭제</button></div><p id="obs-dataset-status" role="status"></p>
+<div class="obs-tools"><label>분석 모드<select id="obs-mode"><option value="learning">Learning</option><option value="professional">Professional</option><option value="3d">Immersive 3D</option></select></label><label>분석 템플릿<select id="obs-preset"></select></label><button id="obs-preset-apply" type="button">적용</button></div>
+<section id="obs-compare" hidden><h3>동일 분석 시점 · 다중 시간봉</h3><label>비교 차트 수 <select id="obs-layout"></select></label><div id="obs-comparison-grid"></div><p>메인 차트의 마지막 표시 봉 종료 시각까지 확정된 데이터만 비교합니다. 개별 차트 축은 독립적입니다. 비교 차트에서 종가 또는 SMA20을 선택하고 터치해 동일 시각을 표시합니다.</p></section>
+<section id="obs-3d" hidden><h3>3D Market Observatory</h3><div class="obs-tools"><label>시각화<select id="obs-3d-kind"><option value="price">가격·시간·거래량</option><option value="ma">이동평균 구조</option><option value="vol">과거 변동성 표면</option><option value="volume">가격대별 추정 거래량</option></select></label><label>회전<input id="obs-3d-rotate" type="range" min="-3.14" max="3.14" step=".01" value="-.65"></label><label>확대<input id="obs-3d-zoom" type="range" min=".5" max="1.5" step=".05" value="1"></label><button id="obs-3d-reset">초기 시점</button></div><canvas id="obs-3d-canvas" role="img" aria-label="교육용 3D 투영 차트"></canvas><p id="obs-3d-info"></p></section>
+<details><summary>패턴 도감 및 자동 형태 후보 · 40종</summary><label>도감 분류 <select id="obs-pattern-filter"></select></label><ol id="obs-guide"></ol><h4>최근 탐색 결과</h4><ul id="obs-detected"></ul><p>형태 규칙은 통계적 성공률이 아닙니다. 선행 추세와 후속 확인은 별도로 검토하세요.</p></details>
+<details><summary>분석 템플릿 저장 및 레슨 연계</summary><div class="obs-tools"><button id="obs-workspace-save">현재 설정 저장</button><button id="obs-workspace-load">저장 설정 복원</button><label>관련 레슨<select id="obs-lesson-preset"></select></label><button id="obs-lesson-apply">실습 열기</button></div><p id="obs-workspace-status" role="status"></p><p id="obs-lesson-note"></p></details>
+<details><summary>차트 분석 훈련 · 50개 수치 실습</summary><div class="obs-tools"><label>과제<select id="obs-exercise"></select></label><button id="obs-exercise-start">과제 시작</button><label>계산 결과<input id="obs-exercise-answer" type="number" step=".01"></label><button id="obs-exercise-check">채점</button></div><p id="obs-exercise-question"></p><p id="obs-exercise-feedback" role="status"></p><p>10가지 관찰 유형의 5개 시나리오별 수치 과제입니다. 별도 작도 과제와 구조화된 판단 평가도 제공합니다. 자유 서술은 자기 점검용입니다.</p></details>
+<details><summary>작도 실습 및 근거 판단 평가</summary><div class="obs-tools"><label>작도 과제<select id="obs-drawing-task"></select></label><button id="obs-drawing-start">실습 데이터 시작</button><button id="obs-drawing-grade">선택 작도 채점</button></div><p id="obs-drawing-question"></p><p id="obs-drawing-feedback" role="status"></p><h4>구조화된 판단 평가</h4><div id="obs-assessment-questions" class="obs-tools"></div><button id="obs-assessment-grade">판단 채점</button><p id="obs-assessment-feedback" role="status"></p><label>자기 점검 메모<textarea id="obs-self-note" rows="3" placeholder="관찰 근거, 반대 근거, 무효화 조건. 자동 채점하지 않습니다."></textarea></label></details>
+<details><summary>지표 계산 실험실</summary><div class="obs-tools"><label>지표<select id="obs-lab-indicator"></select></label><label>기간<input id="obs-lab-period" type="number" min="2" max="200" value="14"></label></div><p id="obs-lab-result"></p><div class="obs-table-scroll"><table><thead><tr><th>UTC 시각</th><th>종가</th><th>변화량</th><th>거래량</th><th>지표</th></tr></thead><tbody id="obs-lab-table"></tbody></table></div></details>
+
+ <details class="obs-draw"><summary>전문 작도 도구 · 15종</summary><p>기준점은 가격·시간으로 기록합니다. 렌코 미지원. 위험/보상은 진입→손절→목표 순서입니다. 데이터셋 변경 전 작도를 기기 또는 JSON 파일에 저장하세요. 동일 데이터셋 해시로 복원할 수 있습니다.</p>
+<div class="obs-tools"><label>도구<select id="obs-d-mode"><option value="pan">차트 이동</option><option value="edit">기준점 수정</option></select></label><label>객체<select id="obs-d-objects"></select></label><label>기준점<select id="obs-d-anchor"></select></label><label>색상<input id="obs-d-color" type="color" value="#c78b25"></label><label>메모<input id="obs-d-label" maxlength="120"></label><button id="obs-d-apply">편집 적용</button><label>기준점 UTC 시각<input id="obs-d-time" type="text" placeholder="ISO 8601"></label><label>가격<input id="obs-d-price" type="number" step="any"></label><button id="obs-d-anchor-apply">좌표 적용</button><button id="obs-d-local-save">기기 저장</button><button id="obs-d-local-load">기기 복원</button><button id="obs-d-lock">잠금 전환</button><button id="obs-d-hide">숨김 전환</button><button id="obs-d-duplicate">복제</button><button id="obs-d-delete">삭제</button><button id="obs-d-clear">전체 삭제</button><button id="obs-d-undo">실행 취소</button><button id="obs-d-redo">다시 실행</button><button id="obs-d-export">작도 JSON 저장</button><label>작도 JSON 복원<input type="file" id="obs-d-import" accept=".json"></label></div><p id="obs-d-status" role="status"></p></details>
+ <div class="obs-workspace"><div><canvas id="obs-canvas" tabindex="0" role="img" aria-label="가격, 거래량, 지표 차트" aria-describedby="obs-summary"></canvas><p id="obs-summary"></p><p id="obs-cross-info" role="status"></p><div class="obs-tools"><button id="obs-older">이전</button><button id="obs-newer">다음</button><button id="obs-zoom-in">확대</button><button id="obs-zoom-out">축소</button><button id="obs-reset">복원</button><button id="obs-export">PNG 내보내기</button><label>가격축<select id="obs-scale"><option value="linear">선형</option><option value="log">로그</option></select></label><label><input id="obs-cross" type="checkbox">십자선</label><button id="obs-fullscreen">전체 화면</button></div></div><aside><h3>관찰 근거</h3><ul id="obs-analysis"></ul><p id="obs-status" role="status"></p></aside></div>
+ <details><summary>로컬 파일 가져오기 · 열 매핑</summary><p>UTF-8 CSV(따옴표 지원), JSON 객체 배열. 한국 정규장 1분봉만 허용. 시각에 오프셋이 없으면 선택한 시간대를 적용합니다. 실제 휴장일·수정주가는 검증하지 않습니다. 외부 전송 없음.</p><div class="obs-tools"><label>데이터 파일<input id="obs-file" type="file" accept=".csv,.json"></label><label>시간대<select id="obs-import-zone"><option value="+09:00">KST (+09:00)</option><option value="Z">UTC</option></select></label><label>시각<select id="obs-map-timestamp"></select></label><label>시가<select id="obs-map-open"></select></label><label>고가<select id="obs-map-high"></select></label><label>저가<select id="obs-map-low"></select></label><label>종가<select id="obs-map-close"></select></label><label>거래량<select id="obs-map-volume"></select></label><button id="obs-import-apply" disabled>검증 후 가져오기</button></div><p id="obs-import-preview"></p><p id="obs-import-status" role="status"></p></details>
+</section>
+
+</main>
   <footer class="footer"><div class="container footer-main"><div><div class="footer-logo">CHART <span>ATLAS</span> <small>✦</small></div><p>데이터를 보는 눈, 불확실성을 대하는 태도.<br>기술적 분석을 위한 독립형 학습 공간.</p></div><div class="footer-links"><a href="#curriculum">커리큘럼</a><a href="#laboratory">실험실</a><a href="#patterns">캔들 도감</a><a href="#dojo">캔들 훈련</a><a href="#products">ETF·선물</a><a href="#challenge">퀴즈</a><a href="#glossary">용어</a></div></div><div class="container footer-bottom"><span>© 2026 CHART ATLAS · Educational project</span><span>가상 가격·모의 계산 사용 · 투자 권유 아님 · 회원가입/데이터 전송 없음</span></div></footer>
   <dialog id="lesson-dialog" class="lesson-dialog" aria-labelledby="dialog-title"><div class="dialog-inner"><div class="dialog-header"><span id="dialog-series">LESSON</span><button type="button" id="dialog-close" class="dialog-close" aria-label="레슨 닫기">×</button></div><article id="lesson-article"></article></div></dialog>
   <button id="back-top" class="back-top" title="맨 위로" aria-label="맨 위로 이동">↑</button>
