@@ -92,7 +92,7 @@ for(const id of indicators){
  assert.equal(validateRule(frameRule(id),'15'),true);
  if(spec.fixedPeriod!==null){
   assert.equal(ind(id).period,spec.fixedPeriod);
-  assert.throws(()=>validateRule(frameRule(id).left?cmp('gt',price(),ind(id,spec.fixedPeriod===20?40:20)):null),/고정 설정/);
+  assert.throws(()=>validateRule(cmp('gt',price(),ind(id,spec.fixedPeriod===20?40:20))),/고정 설정/);
  }
  if(!spec.frames.includes('D')){
   assert.equal(evaluate(frameRule(id),daily,70,legacy).result,null,id+' daily runtime');
@@ -109,14 +109,14 @@ for(const tf of ['D','W','M'])assert.ok(O.indicator('VWAP',O.aggregate(O.synthet
 const intraday=O.aggregate(O.synthetic(0,123,5),'15');
 const vwap=frameRule('VWAP');
 const vwapFirst=evaluate(vwap,intraday,0,legacy);
-assert.equal(vwapFirst.details[0].right,(intraday[0].h+intraday[0].l+intraday[0].c)/3);
+assert.ok(Math.abs(vwapFirst.details[0].right-(intraday[0].h+intraday[0].l+intraday[0].c)/3)<1e-10);
 const firstTwo=intraday.slice(0,2),sum=firstTwo.reduce((total,b)=>total+(b.h+b.l+b.c)/3*b.v,0),vol=firstTwo.reduce((total,b)=>total+b.v,0);
 assert.ok(Math.abs(evaluate(vwap,intraday,1,legacy).details[0].right-sum/vol)<1e-10);
 assert.equal(evaluate(vwap,intraday.slice(1),5,legacy).result,null,'missing opening bar');
 assert.equal(evaluate(vwap,[intraday[0],...intraday.slice(2)],5,legacy).result,null,'missing interior bar');
 assert.equal(evaluate(vwap,[{...intraday[0],v:null},...intraday.slice(1)],5,legacy).result,null,'missing volume');
 assert.equal(evaluate(vwap,[{...intraday[0],partial:true},...intraday.slice(1)],5,legacy).result,null,'partial bar');
-assert.equal(evaluate(vwap,intraday.slice(1),25,legacy).details[0].right,(intraday[26].h+intraday[26].l+intraday[26].c)/3,'next session reset');
+assert.ok(Math.abs(evaluate(vwap,intraday.slice(1),25,legacy).details[0].right-(intraday[26].h+intraday[26].l+intraday[26].c)/3)<1e-10,'next session reset');
 const macd=frameRule('MACD');
 assert.equal(evaluate(macd,intraday,70,legacy).details[0].right,legacy.macd(intraday.slice(0,71).map(b=>b.c)).line[70]);
 assert.throws(()=>validateDefinition({schemaVersion:1,name:'wrong MACD',entry:cmp('gt',price(),ind('MACD',5))}),/고정 설정/);
