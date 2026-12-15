@@ -1,3 +1,4 @@
+import {dailySeries,resolution,aggregateDaily,weekdayCount} from './daily.mjs';
 // v2.4.0 draft: independent market data and chart transforms; legacy indicator functions reused.
 function observatoryCore(){
  const frames=['1','3','5','9','15','30','60','D','W','M'];
@@ -7,7 +8,7 @@ function observatoryCore(){
   if(!Array.isArray(rows)||!rows.length||rows.length>limit)throw Error('1–100,000개 봉 필요');
   return rows.map((b,i)=>{
    if(!b||typeof b!=='object'||!finite(b.t)||!Number.isSafeInteger(b.t)||Math.abs(b.t)>8.64e15||!['o','h','l','c'].every(k=>typeof b[k]==='number'&&finite(b[k])&&b[k]>0&&b[k]<=1e12)||b.h<Math.max(b.o,b.c)||b.l>Math.min(b.o,b.c)||b.h<b.l||!(b.v===null||typeof b.v==='number'&&finite(b.v)&&b.v>=0&&b.v<=1e15)||i&&b.t<=rows[i-1].t)throw Error('행 '+(i+1)+': 가격, 시간, 거래량 또는 순서 오류');
-   return {t:b.t,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v};
+   if(b.resolution!==undefined&&b.resolution!=='D'||i&&b.resolution!==rows[0].resolution)throw Error('데이터 해상도 혼합 오류');return {t:b.t,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,...(b.resolution==='D'?{resolution:'D'}:{})};
   });
  }
  function synthetic(s=0,seed=123,days=65){
@@ -29,21 +30,21 @@ function observatoryCore(){
  // Synthetic sessions: 00:00–06:30 UTC, equivalent to 09:00–15:30 KST.
  // Imported bars are deliberately limited to the declared 1-minute grid and KST regular session.
  function aggregate(rows,tf,asOf=Infinity){
-  if(!frames.includes(tf))throw Error('지원하지 않는 시간봉');
+  if(!frames.includes(tf))throw Error('지원하지 않는 시간봉');if(resolution(rows)==='D')return aggregateDaily(rows,tf,asOf);
   let result=[],current=null;
   for(const b of rows){if(b.t+minute>asOf)break;
    const day=Math.floor(b.t/86400000)*86400000,dt=new Date(day),m=(b.t-day)/minute;
    if(!Number.isInteger(m)||m<0||m>=390||dt.getUTCDay()===0||dt.getUTCDay()===6)throw Error('정규장 1분봉만 지원 (KST 09:00–15:29, 평일)');
-   let key,end;
-   if(tf==='M'){key=Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),1);end=Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,1);}
-   else if(tf==='W'){key=day-((dt.getUTCDay()+6)%7)*86400000;end=key+7*86400000;}
+   let key,end,expected;
+   if(tf==='M'){key=Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),1);end=Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,1);expected=390*weekdayCount(key,end);let d=end-86400000;while([0,6].includes(new Date(d).getUTCDay()))d-=86400000;end=d+390*minute;}
+   else if(tf==='W'){key=day-((dt.getUTCDay()+6)%7)*86400000;end=key+7*86400000;expected=1950;end=key+4*86400000+390*minute;}
    else if(tf==='D'){key=day;end=day+390*minute;}
    else{const n=Number(tf);key=day+Math.floor(m/n)*n*minute;end=Math.min(key+n*minute,day+390*minute);}
-   if(!current||current.t!==key){if(current)result.push(current);current={...b,t:key,end,observations:1,last:b.t};}
+   if(!current||current.t!==key){if(current)result.push(current);current={...b,t:key,end,expected:expected??(end-key)/minute,observations:1,last:b.t};}
    else{current.h=Math.max(current.h,b.h);current.l=Math.min(current.l,b.l);current.c=b.c;current.v=current.v===null||b.v===null?null:current.v+b.v;current.observations++;current.last=b.t;}
   }if(current)result.push(current);
   const cutoff=Math.min(asOf,(rows.at(-1)?.t??0)+minute);
-  return result.map(b=>({...b,partial:b.end>cutoff||(tf!=='W'&&tf!=='M'&&b.observations!==(b.end-b.t)/minute)}));
+  return result.map(b=>({...b,partial:b.end>cutoff||b.observations!==b.expected}));
  }
  function parse(text,kind){
   let rows;
@@ -112,6 +113,6 @@ function observatoryCore(){
   const avg=indicator('SMA',closed,20,legacy).at(-1),rsi=indicator('RSI',closed,14,legacy).at(-1),adx=indicator('ADX',closed,14,legacy).at(-1),atr=indicator('ATR',closed,14,legacy).at(-1),vol=indicator('Volume MA',closed,20,legacy).at(-1);
   return ['확정 봉 기준 '+new Date(last.t).toISOString(),finite(avg)?'종가 '+last.c.toFixed(2)+' / SMA20 '+avg.toFixed(2)+' · '+(last.c>avg?'평균 위':last.c<avg?'평균 아래':'평균과 동일'):'SMA20 준비 기간',finite(rsi)?'RSI14 '+rsi.toFixed(1)+' · 극단값도 반전을 보장하지 않음':'RSI 준비 기간',finite(adx)?'ADX14 '+adx.toFixed(1)+' · 방향이 아닌 강도':'ADX 준비 기간',finite(atr)?'ATR14 '+atr.toFixed(3)+' · 변동 범위':'ATR 준비 기간',finite(vol)&&finite(last.v)?'거래량 / 평균 '+(vol? (last.v/vol).toFixed(2):'계산 불가'):'거래량 근거 부족','이전 확정 종가 대비 '+(last.c-prev.c).toFixed(2)+' · 상충 근거와 지지·저항은 별도 확인','미래 가격·수익을 예측하지 않습니다.'];
  }
- return {frames,scenarios,validate,synthetic,aggregate,parse,indicators,indicator,transform,commentary};
+ return {frames,scenarios,validate,synthetic,dailySeries,resolution,aggregate,parse,indicators,indicator,transform,commentary};
 }
 export const observatory=observatoryCore();

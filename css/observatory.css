@@ -4,3 +4,4 @@
 #obs-import-preview,#obs-import-status{overflow-wrap:anywhere}#observatory select{max-width:100%}#obs-compare p{overflow-wrap:anywhere}
 #observatory:fullscreen{overflow:auto;background:var(--obs-bg);width:100%;max-width:none;padding:1.25rem}#obs-d-time{max-width:220px}#obs-d-price{max-width:130px}
 #observatory .obs-tools label{min-width:0;max-width:100%}#observatory .obs-tools input,#observatory .obs-tools select{min-width:0;max-width:100%}#obs-guide,#obs-detected{overflow-wrap:anywhere}
+#obs-comparison-grid select{max-width:100%;margin:.25rem}#obs-dataset-status{overflow-wrap:anywhere}
