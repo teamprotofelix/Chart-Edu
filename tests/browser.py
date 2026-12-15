@@ -16,11 +16,20 @@ with sync_playwright() as p:
     errors=[]
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(base)
-    expect(page.locator(".foundation-card")).to_have_count(8)
+    expect(page.locator("#academy-rooms > .foundation-grid > .foundation-card")).to_have_count(8)
     expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(180)
     assert page.evaluate("window.ATLAS_ACADEMY.bank.length")==75
     expect(page.locator(".expanded-course")).to_have_count(6)
     expect(page.locator(".expanded-experiment")).to_have_count(6)
+    page.locator("#expanded-search-input").fill("PER")
+    expect(page.locator("#expanded-search-results")).to_contain_text("PER")
+    page.locator("#expanded-search-input").fill("")
+    first_lab = page.locator(".expanded-experiment").first
+    first_lab.locator("input").nth(1).fill("10")
+    first_lab.locator("input").nth(2).fill("2")
+    first_lab.locator("input").nth(3).fill("0")
+    expect(first_lab.locator(".expanded-output")).to_contain_text("1,210,000")
+    first_lab.locator("button").click()
     assert page.evaluate("window.ATLAS_DATA.glossary.length")==200
     page.locator(".expanded-course button").first.click()
     expect(page.locator(".expanded-assessment").first.locator(".quiz-option")).to_have_count(4)
@@ -34,6 +43,10 @@ with sync_playwright() as p:
         expect(page.locator("#lesson-dialog")).to_be_visible()
         assert page.evaluate("document.querySelector('#dialog-series').textContent").find("LESSON "+str(lesson).zfill(2))>=0
         page.locator("#dialog-close").click()
+    page.goto(base+"#/lesson/81")
+    expect(page.locator("#lesson-dialog")).to_be_visible()
+    expect(page.locator("#lesson-article .expanded-case-grid")).to_be_visible()
+    page.locator("#dialog-close").click()
     page.goto(base+"#/lesson/999")
     expect(page.locator("#foundation-route-status")).to_contain_text("존재하지 않는 레슨")
     page.goto(base+"#/academy")
@@ -73,7 +86,7 @@ with sync_playwright() as p:
     page.goto(base+"#/academy")
     page.reload(wait_until="load")
     expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(180)
-    expect(page.locator(".foundation-card")).to_have_count(8)
+    expect(page.locator("#academy-rooms > .foundation-grid > .foundation-card")).to_have_count(8)
     page.goto(base+"#/lesson/2")
     expect(page.locator("#lesson-dialog")).to_be_visible()
     assert not errors, errors

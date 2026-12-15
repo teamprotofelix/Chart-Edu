@@ -30,3 +30,20 @@ for(const [kind,title,fields,labels,note] of experiments){
  catch(e){out.append(el("p",e.message,"foundation-warning"));}}
  form.addEventListener("submit",e=>e.preventDefault());form.addEventListener("input",update);reset.addEventListener("click",()=>{inputs.forEach((input,i)=>input.value=String(fields[i][1]));update();});update();labs.append(card);
 }
+
+// Local integrated search. Reuse the canonical registry; render only the first 15 matches in each group.
+const search=document.getElementById("expanded-search-input"),results=document.getElementById("expanded-search-results");
+function normalize(s){return String(s).normalize("NFKC").toLocaleLowerCase("ko-KR").replace(/\s+/g,"");}
+const initialLetters="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+function initials(s){return Array.from(String(s)).map(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?initialLetters[Math.floor(n/588)]:c;}).join("");}
+const searchItems=[
+...data.lessons.map(l=>({group:"레슨",label:l.title,keys:[l.title,l.subtitle,l.intro,l.formula,l.usage,l.trap,l.task,l.category,...l.points].join(" "),href:"#/lesson/"+l.id})),
+...data.glossary.map(t=>({group:"용어",label:t[0]+" · "+t[1],keys:t.join(" "),term:t[0]})),
+...data.courses.map(c=>({group:"과정",label:c.title,keys:c.title+" "+c.en,course:c.id}))];
+for(const item of searchItems){item.key=normalize(item.keys);item.initial=initials(item.label);}
+function searchNow(){results.replaceChildren();const raw=search.value.trim(),q=normalize(raw);if(!q){results.append(el("p","제목, 본문, 영어 명칭, 약어 또는 한글 초성을 입력하세요."));return;}
+ const isInitial=/^[ㄱ-ㅎ]+$/.test(raw.replace(/\s/g,""));
+ const hits=searchItems.filter(x=>x.key.includes(q)||(isInitial&&x.initial.replace(/\s/g,"").includes(raw.replace(/\s/g,""))));if(!hits.length){results.append(el("p","검색 결과가 없습니다. 다른 용어 또는 약어를 입력해 보세요."));return;}
+ for(const group of ["레슨","용어","과정"]){const matches=hits.filter(x=>x.group===group);if(!matches.length)continue;results.append(el("h4",group+" · "+matches.length+"건 (최대 15개 표시)"));const list=el("ul");for(const x of matches.slice(0,15)){const li=el("li"),a=el("a",x.label);if(x.href)a.href=x.href;else if(x.term){a.href="#glossary";a.addEventListener("click",()=>{const field=document.getElementById("glossary-search");field.value=x.term;field.dispatchEvent(new Event("input"));});}else{a.href="#expanded-courses";a.addEventListener("click",()=>{const card=host.children[x.course-1];card.querySelector("details").open=true;card.scrollIntoView({block:"center"});});}li.append(a);list.append(li);}results.append(list);}
+}
+search.addEventListener("input",searchNow);searchNow();
