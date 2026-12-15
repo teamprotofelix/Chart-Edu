@@ -29,7 +29,7 @@ for(const rule of Object.values(rules))for(const i of [0,19,45,rows.length-2])as
 console.log('Strategy catalog and causal rule checks passed');
 
 import {metricSeries} from '../js/strategies/metrics.mjs';
-import {preset,caseRows,otherCases} from '../js/strategies/cases.mjs';
+import {preset,caseRows,otherCases,caseMarkers} from '../js/strategies/cases.mjs';
 import {fresh,checkedState,recordVersion,readState,writeState,STRATEGY_KEY} from '../js/strategies/storage.mjs';
 import {snapshot,restore} from '../js/foundation/storage.mjs';
 assert.equal(Object.keys(definitions).length,32);
@@ -43,7 +43,8 @@ for(const s of strategies){
  for(const phase of ['entry','exit','invalidation','risk'])assert.equal(validateRule(d[phase]),true);
  for(const i of [0,19,45,data.length-2]){const a=evaluateDefinition(d,data,i,legacy),z=evaluateDefinition(d,data.slice(0,i+1),i,legacy);assert.deepEqual(a,z,s.id);assert.equal(a.entry.timestamp,data[i].end);}}
 }
-assert.equal(seeds.size,66);
+assert.equal(seeds.size,66);assert.equal(Object.keys(caseMarkers).length,32);
+for(const s of strategies){assert.ok(s.lessonIds.length===3&&s.lessonIds.every(id=>Number.isInteger(id)&&id>=1&&id<=180));const d=definitions[s.id];if(!d)continue;for(const kind of ['normal','failure']){const p=preset(s,kind),data=caseRows(p),i=p.marker;assert.ok(Number.isInteger(i)&&i+5<data.length,s.id);assert.equal(evaluate(d.entry,data,i,legacy).result,true,s.id+' '+kind);const pct=100*(data[i+5].c/data[i].c-1)*(d.side==='short'?-1:1);assert.ok(kind==='normal'?pct>=.1:pct<=-.1,s.id+' '+kind);if(s.horizon==='intraday')assert.equal(Math.floor(data[i].t/86400000),Math.floor(data[i+5].t/86400000));}}
 const fixed=Array.from({length:26*4},(_,i)=>{const d=Math.floor(i/26),slot=i%26,t=Date.UTC(2024,0,2+d)+slot*900000,o=100+d*2;return {t,end:t+900000,o,h:o+2,l:o-1,c:o+1,v:(d===3?200:100),partial:false};});
 const m=(id,i,n=20)=>metricSeries(id,fixed.slice(0,i+1),n,legacy).at(-1);
 assert.equal(m('Opening high',1),null);
