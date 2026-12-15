@@ -26,7 +26,7 @@ export function createDrawingController(root,canvas,render){
  function save(){undo.push(copy(items));if(undo.length>100)undo.shift();redo=[];}
  function commit(fn){save();fn();draft=[];refresh();render();}
  function reset(rows){if(dataset===rows)return;dataset=rows;items=[];undo=[];redo=[];draft=[];selected=-1;mode.value='pan';refresh();}
- function position(e){if(!view||view.disabled)return null;const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;if(x<view.left||x>view.right||y<20||y>240)return null;const i=Math.min(view.b.length-1,Math.max(0,Math.floor((x-view.left)/view.step)));return {t:view.b[i].t,p:view.hi-(y-20)/220*(view.hi-view.lo)};}
+ function position(e){if(!view||view.disabled||!view.b.length)return null;const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;if(x<view.left||x>view.right||y<20||y>240)return null;const i=Math.min(view.b.length-1,Math.max(0,Math.floor((x-view.left)/view.step)));return {t:view.b[i].t,p:view.hi-(y-20)/220*(view.hi-view.lo)};}
  function handle(e){
   if(mode.value==='pan')return false;
   if(view?.disabled){status.textContent='렌코에서는 시간축 기반 작도를 지원하지 않습니다.';return true;}
@@ -58,7 +58,7 @@ export function createDrawingController(root,canvas,render){
  function paint(ctx,v){
   view=v;if(v.disabled||!v.b.length)return;
   const {b,left,right,step,Y}=v;
-  const coord=p=>{let i=b.findIndex(x=>x.t>=p.t);if(i<0)i=b.length;if(i===0&&p.t<b[0].t)i=-1;return [left+(i+.5)*step,Y(p.p)];};
+  const coord=p=>{const full=v.full||b;let lo=0,hi=full.length;while(lo<hi){let m=(lo+hi)>>1;if(full[m].t<=p.t)lo=m+1;else hi=m;}const i=lo-1-(v.first||0);return [left+(i+.5)*step,Y(p.p)];};
   const line=(a,z)=>{ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...z);ctx.stroke();};
   const hline=(y)=>line([left,y],[right,y]);
   const box=(a,z)=>{ctx.save();ctx.globalAlpha=.13;ctx.fillRect(Math.min(a[0],z[0]),Math.min(a[1],z[1]),Math.abs(a[0]-z[0]),Math.abs(a[1]-z[1]));ctx.restore();ctx.strokeRect(Math.min(a[0],z[0]),Math.min(a[1],z[1]),Math.abs(a[0]-z[0]),Math.abs(a[1]-z[1]));};
