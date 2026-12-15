@@ -6,7 +6,7 @@ import {initExtras} from './extras.mjs';
 const root=document.querySelector('#observatory');
 const $=id=>root.querySelector('#obs-'+id);
 const options=(el,values)=>values.forEach((v,i)=>{const o=document.createElement('option');o.value=Array.isArray(v)?v[0]:v;o.textContent=Array.isArray(v)?v[1]:v;el.append(o);});
-options($('scenario'),O.scenarios.map((x,i)=>[i,x]));options($('frame'),O.frames);options($('type'),['Candlestick','Line','OHLC','Area','Heikin-Ashi','Renko']);options($('indicator'),O.indicators);$('frame').value='15';
+options($('scenario'),O.scenarios.map((x,i)=>[i,x]));options($('frame'),O.frames);options($('type'),['Candlestick','Line','OHLC','Area','Heikin-Ashi','Renko']);options($('indicator'),O.indicators);$('frame').value='15';$('indicator').value='SMA';
 let rows=O.synthetic(),source='합성 데이터 · 가상 평일 정규장',offset=0,span=100,drag=null,pointers=new Map(),pinch=null;
 const canv=$('canvas'),ctx=canv.getContext('2d');
 const drawings=createDrawingController(root,canv,render);
@@ -41,7 +41,7 @@ function render(){
 function reset(){offset=0;span=100;render();}
 $('scenario').addEventListener('change',()=>{ $('regenerate').click(); });
 $('regenerate').addEventListener('click',()=>{try{rows=O.synthetic(Number($('scenario').value),Number($('seed').value));source='합성 데이터 · 가상 평일 정규장';reset();}catch(e){$('status').textContent=e.message;}});
-for(const name of ['frame','type','indicator','period'])$(name).addEventListener('change',()=>{ $('period').disabled=['MACD','Volume','OBV','VWAP','AD line'].includes($('indicator').value);reset();});
+for(const name of ['frame','type','indicator','period'])$(name).addEventListener('change',()=>{ $('period').disabled=['MACD','Volume','OBV','VWAP','AD line','Parabolic SAR'].includes($('indicator').value);reset();});
 $('older').addEventListener('click',()=>{offset=Math.min(Math.max(0,chartData().data.length-1),offset+Math.floor(span/2));render();});
 $('newer').addEventListener('click',()=>{offset=Math.max(0,offset-Math.floor(span/2));render();});
 $('zoom-in').addEventListener('click',()=>{span=Math.max(10,Math.floor(span*.75));render();});$('zoom-out').addEventListener('click',()=>{span=Math.min(500,Math.ceil(span*1.3));render();});$('reset').addEventListener('click',reset);

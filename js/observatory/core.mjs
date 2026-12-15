@@ -6,7 +6,7 @@ function observatoryCore(){
  function validate(rows){
   if(!Array.isArray(rows)||!rows.length||rows.length>limit)throw Error('1–100,000개 봉 필요');
   return rows.map((b,i)=>{
-   if(!b||typeof b!=='object'||!finite(b.t)||!Number.isSafeInteger(b.t)||Math.abs(b.t)>8.64e15||!['o','h','l','c'].every(k=>typeof b[k]==='number'&&finite(b[k])&&b[k]>0)||b.h<Math.max(b.o,b.c)||b.l>Math.min(b.o,b.c)||b.h<b.l||!(b.v===null||typeof b.v==='number'&&finite(b.v)&&b.v>=0)||i&&b.t<=rows[i-1].t)throw Error('행 '+(i+1)+': 가격, 시간, 거래량 또는 순서 오류');
+   if(!b||typeof b!=='object'||!finite(b.t)||!Number.isSafeInteger(b.t)||Math.abs(b.t)>8.64e15||!['o','h','l','c'].every(k=>typeof b[k]==='number'&&finite(b[k])&&b[k]>0&&b[k]<=1e12)||b.h<Math.max(b.o,b.c)||b.l>Math.min(b.o,b.c)||b.h<b.l||!(b.v===null||typeof b.v==='number'&&finite(b.v)&&b.v>=0&&b.v<=1e15)||i&&b.t<=rows[i-1].t)throw Error('행 '+(i+1)+': 가격, 시간, 거래량 또는 순서 오류');
    return {t:b.t,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v};
   });
  }
@@ -67,6 +67,13 @@ function observatoryCore(){
   // Missing volume must not change previously calculated values. Cumulative series reset at gaps.
   const cumulative=(contribution)=>{let sum=0;return b.map((x,i)=>{const y=contribution(x,i);if(!finite(y)){sum=0;return null;}sum+=y;return sum;});};
   switch(id){
+   case 'KAMA':{let prev=null;return c.map((x,i)=>{if(i<n)return null;let noise=0;for(let j=i-n+1;j<=i;j++)noise+=Math.abs(c[j]-c[j-1]);const er=noise?Math.abs(x-c[i-n])/noise:0,sc=(er*(2/3-2/31)+2/31)**2;prev=(prev??c[i-1])+sc*(x-(prev??c[i-1]));return prev;});}
+   case 'MFI':{const pos=typ.map((x,i)=>i&&v[i]!==null?(x>typ[i-1]?x*v[i]:0):null),neg=typ.map((x,i)=>i&&v[i]!==null?(x<typ[i-1]?x*v[i]:0):null);return join(sma(pos),sma(neg),(p,q)=>p+q===0?50:100*p/(p+q));}
+   case 'TSI':{const d=c.map((x,i)=>i?x-c[i-1]:null),abs=d.map(x=>x===null?null:Math.abs(x));return join(ema(ema(d,n),Math.max(2,Math.round(n/2))),ema(ema(abs,n),Math.max(2,Math.round(n/2))),(x,y)=>y?100*x/y:null);}
+   case 'Keltner upper':return join(ema(c),legacy.atrAndAdx(compat,n).atr,(x,y)=>x+2*y);
+   case 'Keltner lower':return join(ema(c),legacy.atrAndAdx(compat,n).atr,(x,y)=>x-2*y);
+   case 'Parabolic SAR':{let sar=null,ep=null,af=.02,bull=true;return b.map((x,i)=>{if(i===0)return null;if(i===1){bull=x.c>=b[0].c;sar=bull?Math.min(b[0].l,x.l):Math.max(b[0].h,x.h);ep=bull?Math.max(b[0].h,x.h):Math.min(b[0].l,x.l);return sar;}let next=sar+af*(ep-sar);if(bull){next=Math.min(next,b[i-1].l,b[i-2].l);if(x.l<next){bull=false;next=ep;ep=x.l;af=.02;}else if(x.h>ep){ep=x.h;af=Math.min(.2,af+.02);}}else{next=Math.max(next,b[i-1].h,b[i-2].h);if(x.h>next){bull=true;next=ep;ep=x.h;af=.02;}else if(x.l<ep){ep=x.l;af=Math.min(.2,af+.02);}}sar=next;return sar;});}
+   case 'Supertrend':{const atr=legacy.atrAndAdx(compat,n).atr;let upper=null,lower=null,bull=false;return b.map((x,i)=>{if(!finite(atr[i]))return null;const mid=(x.h+x.l)/2,u=mid+3*atr[i],l=mid-3*atr[i],pu=upper,pl=lower;upper=pu===null||u<pu||b[i-1].c>pu?u:pu;lower=pl===null||l>pl||b[i-1].c<pl?l:pl;if(pu===null)bull=false;else if(bull&&x.c<lower)bull=false;else if(!bull&&x.c>upper)bull=true;return bull?lower:upper;});}
    case 'SMA':return sma(c);case 'EMA':return ema(c);case 'WMA':return wma(c);
    case 'HMA':return wma(join(wma(c,Math.max(1,Math.floor(n/2))),wma(c),(a,z)=>2*a-z),Math.max(1,Math.round(Math.sqrt(n))));
    case 'DEMA':{let a=ema(c);return join(a,ema(a),(x,y)=>2*x-y);}
@@ -94,7 +101,7 @@ function observatoryCore(){
    default:throw Error('지원하지 않는 지표');
   }
  }
- const indicators=['SMA','EMA','WMA','HMA','DEMA','TEMA','MACD','RSI','ADX','DI+','DI-','ATR','ATR%','Stochastic','Stoch RSI','ROC','Momentum','CCI','Williams %R','StdDev','Historical volatility','BB upper','BB lower','BB width','BB %B','Donchian high','Donchian low','Volume','Volume MA','OBV','CMF','VWAP','AD line'];
+ const indicators=['KAMA','MFI','TSI','Keltner upper','Keltner lower','Parabolic SAR','Supertrend','SMA','EMA','WMA','HMA','DEMA','TEMA','MACD','RSI','ADX','DI+','DI-','ATR','ATR%','Stochastic','Stoch RSI','ROC','Momentum','CCI','Williams %R','StdDev','Historical volatility','BB upper','BB lower','BB width','BB %B','Donchian high','Donchian low','Volume','Volume MA','OBV','CMF','VWAP','AD line'];
  function transform(bars,type,brick=1){
   if(type==='Heikin-Ashi'){let prev=null;return bars.map(b=>{const c=(b.o+b.h+b.l+b.c)/4,o=prev?(prev.o+prev.c)/2:(b.o+b.c)/2;return prev={...b,o,c,h:Math.max(b.h,o,c),l:Math.min(b.l,o,c)};});}
   if(type==='Renko'){if(!finite(brick)||brick<=0)throw Error('벽돌 크기 오류');let p=bars[0]?.c,out=[];for(const b of bars){const count=Math.floor(Math.abs(b.c-p)/brick);if(count>10000||out.length+count>100000)throw Error('렌코 표시 제한');for(let i=0;i<count;i++){const o=p;p+=Math.sign(b.c-p)*brick;out.push({...b,o,c:p,h:Math.max(o,p),l:Math.min(o,p),v:null});}}return out;}
