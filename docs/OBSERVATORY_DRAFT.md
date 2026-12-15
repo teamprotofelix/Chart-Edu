@@ -21,3 +21,5 @@ Draft 4: 40 output series, including KAMA/MFI/TSI/Keltner/SAR/Supertrend; 40 les
 Draft 5: CSV quoted fields, Korean/English header mapping, strict date checks and explicit import confirmation. Render cache and pointer animation-frame throttling; analysis limited to recent 2,000 aggregated bars and labeled accordingly. No guarantee of holiday validation or non-KST session support.
 
 Draft 6: logarithmic/linear price scale, touch/keyboard crosshair, fullscreen, directly edited drawing coordinates, explicit dataset-hash local drawing persistence, approximate volume-profile projection. Current 3D views use Canvas projection, not WebGL; no claim of actual price-level traded volume.
+
+CI #14/#15: new MFI fixture failed on a floating-point strict equality (99.99999999999999 vs 100); corrected explicit zero-flow boundaries and use absolute 1e-9 comparison. Existing tests before that step passed. Re-run on latest head required.

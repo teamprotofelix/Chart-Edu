@@ -68,7 +68,7 @@ function observatoryCore(){
   const cumulative=(contribution)=>{let sum=0;return b.map((x,i)=>{const y=contribution(x,i);if(!finite(y)){sum=0;return null;}sum+=y;return sum;});};
   switch(id){
    case 'KAMA':{let prev=null;return c.map((x,i)=>{if(i<n)return null;let noise=0;for(let j=i-n+1;j<=i;j++)noise+=Math.abs(c[j]-c[j-1]);const er=noise?Math.abs(x-c[i-n])/noise:0,sc=(er*(2/3-2/31)+2/31)**2;prev=(prev??c[i-1])+sc*(x-(prev??c[i-1]));return prev;});}
-   case 'MFI':{const pos=typ.map((x,i)=>i&&v[i]!==null?(x>typ[i-1]?x*v[i]:0):null),neg=typ.map((x,i)=>i&&v[i]!==null?(x<typ[i-1]?x*v[i]:0):null);return join(sma(pos),sma(neg),(p,q)=>p+q===0?50:100*p/(p+q));}
+   case 'MFI':{const pos=typ.map((x,i)=>i&&v[i]!==null?(x>typ[i-1]?x*v[i]:0):null),neg=typ.map((x,i)=>i&&v[i]!==null?(x<typ[i-1]?x*v[i]:0):null);return join(sma(pos),sma(neg),(p,q)=>p+q===0?50:q===0?100:p===0?0:100*(p/(p+q)));}
    case 'TSI':{const d=c.map((x,i)=>i?x-c[i-1]:null),abs=d.map(x=>x===null?null:Math.abs(x));return join(ema(ema(d,n),Math.max(2,Math.round(n/2))),ema(ema(abs,n),Math.max(2,Math.round(n/2))),(x,y)=>y?100*x/y:null);}
    case 'Keltner upper':return join(ema(c),legacy.atrAndAdx(compat,n).atr,(x,y)=>x+2*y);
    case 'Keltner lower':return join(ema(c),legacy.atrAndAdx(compat,n).atr,(x,y)=>x-2*y);

@@ -7,7 +7,7 @@ export function validateDrawings(items){
  if(!Array.isArray(items)||items.length>200)throw Error('작도 객체 최대 200개');
  return items.map(x=>{
   const kind=lookup.get(x?.kind);
-  if(!kind||!Array.isArray(x.points)||x.points.length!==kind[2]||!x.points.every(p=>Number.isSafeInteger(p?.t)&&Number.isFinite(p?.p)&&p.p>0)||typeof x.label!=='string'||x.label.length>120||!/^#[0-9a-f]{6}$/i.test(x.color)||typeof x.locked!=='boolean'||typeof x.hidden!=='boolean')throw Error('잘못된 작도 객체');
+  if(!kind||!Array.isArray(x.points)||x.points.length!==kind[2]||!x.points.every(p=>Number.isSafeInteger(p?.t)&&Math.abs(p.t)<=8.64e15&&Number.isFinite(p?.p)&&p.p>0&&p.p<=1e12)||typeof x.label!=='string'||x.label.length>120||!/^#[0-9a-f]{6}$/i.test(x.color)||typeof x.locked!=='boolean'||typeof x.hidden!=='boolean')throw Error('잘못된 작도 객체');
   return {kind:x.kind,points:x.points.map(p=>({t:p.t,p:p.p})),label:x.label,color:x.color,locked:x.locked,hidden:x.hidden};
  });
 }
