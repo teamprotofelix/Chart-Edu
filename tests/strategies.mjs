@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {strategies,categories} from '../js/strategies/catalog.mjs';
-import {evaluate,validateDefinition,validateRule,price,ind,num,cmp,group,rules} from '../js/strategies/rules.mjs';
+import {evaluate,evaluateDefinition,definitions,validateDefinition,validateRule,price,ind,num,cmp,group,rules} from '../js/strategies/rules.mjs';
 import {observatory as O} from '../js/observatory/core.mjs';
 assert.equal(strategies.length,50);assert.equal(categories.length,10);
 assert.equal(new Set(strategies.map(s=>s.id)).size,50);assert.equal(new Set(strategies.map(s=>s.slug)).size,50);
@@ -27,3 +27,52 @@ assert.ok(legacy);
 const rows=O.aggregate(O.synthetic(0,123,5),'15');
 for(const rule of Object.values(rules))for(const i of [0,19,45,rows.length-2])assert.deepEqual(evaluate(rule,rows,i,legacy),evaluate(rule,rows.slice(0,i+1),i,legacy));
 console.log('Strategy catalog and causal rule checks passed');
+
+import {metricSeries} from '../js/strategies/metrics.mjs';
+import {preset,caseRows,otherCases} from '../js/strategies/cases.mjs';
+import {fresh,checkedState,recordVersion,readState,writeState,STRATEGY_KEY} from '../js/strategies/storage.mjs';
+import {snapshot,restore} from '../js/foundation/storage.mjs';
+assert.equal(Object.keys(definitions).length,32);
+assert.equal(new Set(Object.values(definitions).map(d=>JSON.stringify(d.entry))).size,32);
+assert.equal(Object.keys(otherCases).length,17);
+const seeds=new Set();
+for(const s of strategies){
+ if(s.chartPreview){for(const kind of ['normal','failure']){const p=preset(s,kind);const key=[p.scenario,p.seed,p.frame].join(':');assert.ok(!seeds.has(key),s.id);seeds.add(key);const data=caseRows(p);assert.ok(data.length>50);assert.ok(data.every(b=>!b.partial));}}
+ else{const c=otherCases[s.id];assert.ok(c&&c.labels.length===c.normal.length&&c.labels.length===c.failure.length&&c.normal.every(Number.isFinite)&&c.failure.every(Number.isFinite),s.id);}
+ if(definitions[s.id]){const d=definitions[s.id],data=caseRows(preset(s));assert.ok(['15','D'].includes(d.frame));assert.ok(d.description);
+ for(const phase of ['entry','exit','invalidation','risk'])assert.equal(validateRule(d[phase]),true);
+ for(const i of [0,19,45,data.length-2]){const a=evaluateDefinition(d,data,i,legacy),z=evaluateDefinition(d,data.slice(0,i+1),i,legacy);assert.deepEqual(a,z,s.id);assert.equal(a.entry.timestamp,data[i].end);}}
+}
+assert.equal(seeds.size,66);
+const fixed=Array.from({length:26*4},(_,i)=>{const d=Math.floor(i/26),slot=i%26,t=Date.UTC(2024,0,2+d)+slot*900000,o=100+d*2;return {t,end:t+900000,o,h:o+2,l:o-1,c:o+1,v:(d===3?200:100),partial:false};});
+const m=(id,i,n=20)=>metricSeries(id,fixed.slice(0,i+1),n,legacy).at(-1);
+assert.equal(m('Opening high',1),null);
+assert.equal(m('Opening high',2),102);
+assert.equal(m('Opening low',2),99);
+assert.equal(m('Previous close',26),101);
+assert.equal(m('Volatility trigger',26),103.5);
+assert.equal(m('Minutes into session',25),390);
+assert.equal(m('Relative slot volume',78),2);
+assert.equal(m('Relative slot volume',52),null);
+assert.equal(m('Session gap %',26),100*(102/101-1));
+assert.equal(m('Cloud A',49),null);
+assert.equal(m('Cloud B',77),101.5);
+assert.throws(()=>validateDefinition({schemaVersion:1,name:'bad',entry:rules['trend.ma-cross'],frame:'W'}));
+assert.throws(()=>validateRule({...rules['trend.ma-cross'],unexpected:{}}));
+const d=validateDefinition({...definitions['trend.ma-cross'],name:'교육용'});
+const migrated=checkedState({schemaVersion:1,favorites:[],completed:[],notes:{},saved:d});
+assert.equal(migrated.records[0].versions.length,1);
+let state=recordVersion(fresh(),'test-id',d);
+state=recordVersion(state,'test-id',{...d,name:'changed'});
+assert.equal(state.records[0].versions[0].definition.name,'교육용');
+assert.equal(state.records[0].versions[1].version,2);
+let store=new Map();const storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+const original=readState(storage),saved=writeState(storage,state,original.raw);
+assert.equal(readState(storage).value.records.length,1);
+assert.throws(()=>writeState(storage,fresh(),null),/다른 탭/);
+assert.equal(storage.getItem(STRATEGY_KEY),saved.raw);
+const backup=snapshot(storage,[1],[]);assert.equal(backup.strategies.records.length,1);
+const before=storage.getItem(STRATEGY_KEY);assert.throws(()=>restore(storage,{...backup,strategies:{...state,records:[{id:'bad',versions:[]}]}},[1],[]));assert.equal(storage.getItem(STRATEGY_KEY),before);
+const {strategies:omit,...old}=backup;restore(storage,old,[1],[]);assert.equal(storage.getItem(STRATEGY_KEY),before);
+restore(storage,{...backup,strategies:fresh()},[1],[]);assert.equal(readState(storage).value.records.length,0);
+console.log('32 strategy phase definitions, 66 unique case presets, 17 numerical case pairs, session references and storage tests passed');
