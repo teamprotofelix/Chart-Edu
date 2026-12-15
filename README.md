@@ -253,4 +253,6 @@ The four WebP images are conceptual artwork, not actual price charts. External e
 
 ## Academy Foundation (v2.2.0 development)
 
-Eight education rooms, direct lesson routes, light/dark/system theme, local learning record backup/restore, and PWA shell. The existing release remains v2.1 until approved. Run `node tests/smoke.cjs`, `node tests/academy.cjs`, `node tests/foundation.mjs`, `node tests/release.mjs`, `node tests/pwa.cjs` from the repository root. See [verification status](docs/TEST_REPORT_V2.2.0.md) before merging.
+Eight education rooms, direct lesson routes, light/dark/system theme, local learning record backup/restore, and PWA shell. The existing release remains v2.1 until approved. Run `node tests/smoke.cjs`, `node tests/academy.cjs`, `node tests/foundation.mjs`, `node tests/release.mjs`, `node tests/pwa.cjs`, `node tests/storage-guard.cjs` from the repository root. See [verification status](docs/TEST_REPORT_V2.2.0.md) before merging.
+
+Optional full browser gate: install Python Playwright and its Chromium browser, serve the checkout using `python3 -m http.server 8080`, then run `python3 tests/browser.py http://127.0.0.1:8080/`. See the verification report before production merge.

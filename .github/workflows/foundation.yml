@@ -16,3 +16,4 @@ jobs:
       - run: node tests/foundation.mjs
       - run: node tests/release.mjs
       - run: node tests/pwa.cjs
+      - run: node tests/storage-guard.cjs

@@ -1,0 +1,73 @@
+"""Optional full-browser release gate. Install playwright and Chromium first.
+Start python3 -m http.server 8080 in repository root.
+Run python3 tests/browser.py http://127.0.0.1:8080/
+This file is a test plan in executable form; its results are not asserted in the release report.
+"""
+import sys
+import json
+from playwright.sync_api import sync_playwright, expect
+
+base = (sys.argv[1] if len(sys.argv)>1 else "http://127.0.0.1:8080/").rstrip("/") + "/"
+rooms = ["academy","observatory","strategies","strategy-lab","replay","trading","risk","my-academy"]
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    context = browser.new_context(viewport={"width":1440,"height":900})
+    page = context.new_page()
+    errors=[]
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(base)
+    expect(page.locator(".foundation-card")).to_have_count(8)
+    expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(80)
+    assert page.evaluate("window.ATLAS_ACADEMY.bank.length")==75
+    for room in rooms:
+        page.goto(base+"#/"+room)
+        expect(page.locator('.foundation-card a[data-room="'+room+'"]')).to_have_attribute("aria-current","location")
+    for lesson in range(1,81):
+        page.goto(base+"#/lesson/"+str(lesson))
+        expect(page.locator("#lesson-dialog")).to_be_visible()
+        assert page.evaluate("document.querySelector('#dialog-series').textContent").find("LESSON "+str(lesson).zfill(2))>=0
+        page.locator("#dialog-close").click()
+    page.goto(base+"#/lesson/999")
+    expect(page.locator("#foundation-route-status")).to_contain_text("존재하지 않는 레슨")
+    page.goto(base+"#/academy")
+    page.goto(base+"#/lesson/1")
+    expect(page.locator("#lesson-dialog")).to_be_visible()
+    page.go_back()
+    expect(page.locator("#lesson-dialog")).not_to_be_visible()
+    page.goto(base+"#curriculum")
+    expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(80)
+    page.goto(base+"#laboratory")
+    for tf in (3,5,9):
+        page.locator('#tf-group button[data-tf="'+str(tf)+'"]').click()
+        expect(page.locator("#chart-subtitle")).to_contain_text(str(tf)+"분봉")
+    page.goto(base+"#dojo")
+    page.locator("#dojo-start").click()
+    expect(page.locator("#dojo-options button")).to_have_count(4)
+    page.locator("#dojo-options button").first.click()
+    expect(page.locator("#dojo-feedback")).to_be_visible()
+    page.goto(base+"#/my-academy")
+    backup={"app":"chart-atlas","schemaVersion":1,"completed":[1,2],"dojo":{"total":1,"missed":["C001"]},"theme":"dark","recent":None}
+    page.once("dialog",lambda d:d.accept())
+    page.locator("#foundation-restore").set_input_files({"name":"backup.json","mimeType":"application/json","buffer":json.dumps(backup).encode()})
+    expect(page.locator("#foundation-progress")).to_contain_text("2 / 80")
+    with page.expect_download() as download:
+        page.locator("#foundation-backup").click()
+    assert json.loads(download.value.path().read_text())["completed"]==[1,2]
+    for theme in ("light","dark","system"):
+        page.locator("#foundation-theme").select_option(theme)
+        page.reload()
+        expect(page.locator("html")).to_have_attribute("data-preference",theme)
+        for width in (320,390,768,1024,1280,1440,1920):
+            page.set_viewport_size({"width":width,"height":900})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (theme,width)
+    page.evaluate("navigator.serviceWorker.ready")
+    page.wait_for_function("navigator.serviceWorker.controller !== null")
+    context.set_offline(True)
+    page.goto(base+"#/academy")
+    expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(80)
+    page.goto(base+"#/lesson/2")
+    expect(page.locator("#lesson-dialog")).to_be_visible()
+    assert not errors, errors
+    context.close()
+    browser.close()
+print("PASS: integrated Chromium browser gate")
