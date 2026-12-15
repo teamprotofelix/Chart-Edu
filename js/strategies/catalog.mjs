@@ -66,8 +66,8 @@ const groups=[
 export const strategies=groups.flatMap((group,g)=>group.map(([slug,ko,en,principle,normal,failure,invalidation,indicator,good,bad,extra],i)=>({
  schemaVersion:1,id:categories[g][0]+'.'+slug,slug,title:{ko,en},category:categories[g][0],difficulty:g<2?'intermediate':'advanced',
  principle,normal,failure,invalidation,indicator:indicator||null,good,bad,
- requiredData:['ohlcv',...(extra?extra.split(','):[])],
- horizon:g===5?'intraday':g>=7?'position':'swing',evidenceStatus:'educational',backtest:false,
+ requiredData:extra?(g===6?['ohlcv',...extra.split(',')]:extra.split(',')):['ohlcv'],
+ horizon:g===5||slug==='orb'||slug==='vwap-mean'||slug==='volatility'?'intraday':g>=7?'position':'swing',evidenceStatus:'educational',backtest:false,
  chartPreview:good!==null,lessonIds:g>=7?[67,79,80]:[14,17,20,29],
  risk:'거래 비용과 슬리피지, 데이터 품질 및 가정 변화에 따라 결과가 달라질 수 있습니다.'
 })));
