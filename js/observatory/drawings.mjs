@@ -14,7 +14,7 @@ export function validateDrawings(items){
 export function createDrawingController(root,canvas,render){
  const $=id=>root.querySelector('#obs-d-'+id),copy=v=>JSON.parse(JSON.stringify(v));
  let dataset=null,items=[],undo=[],redo=[],draft=[],view=null,selected=-1;
- const datasets=new WeakMap();
+ const datasets=new WeakMap();const hashCache=new WeakMap();
  const mode=$('mode'),list=$('objects'),status=$('status');
  for(const [id,label] of tools){let o=document.createElement('option');o.value=id;o.textContent=label;mode.append(o);}
  function refresh(){
@@ -22,12 +22,15 @@ export function createDrawingController(root,canvas,render){
   selected=Math.min(selected,items.length-1);list.value=String(selected);
   const item=items[selected];$('anchor').replaceChildren(...Array.from({length:item?.points.length??0},(_,i)=>new Option('기준점 '+(i+1),String(i))));
   $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
-  if(item){$('color').value=item.color;$('label').value=item.label;}
+  if(item){$('color').value=item.color;$('label').value=item.label;}syncAnchor();
  }
+ function syncAnchor(){const p=items[selected]?.points[Number($('anchor').value)];$('time').value=p?new Date(p.t).toISOString():'';$('price').value=p?String(p.p):'';}
+ $('anchor').onchange=syncAnchor;
+ $('anchor-apply').onclick=()=>{try{const item=items[selected],idx=Number($('anchor').value),time=Date.parse($('time').value),price=Number($('price').value);if(!item||item.locked||!item.points[idx]||!Number.isSafeInteger(time)||!Number.isFinite(price)||price<=0||price>1e12||!dataset?.length||time<dataset[0].t||time>dataset.at(-1).t)throw Error('잠금 상태, 가격 또는 데이터셋 시각 범위를 확인하세요.');commit(()=>item.points[idx]={t:time,p:price});status.textContent='기준점 직접 편집 완료';}catch(e){status.textContent=e.message;}};
  function save(){undo.push(copy(items));if(undo.length>100)undo.shift();redo=[];}
  function commit(fn){save();fn();draft=[];refresh();render();}
  function reset(rows){if(dataset===rows)return;if(dataset)datasets.set(dataset,{items,undo,redo});dataset=rows;const saved=datasets.get(rows);items=saved?.items??[];undo=saved?.undo??[];redo=saved?.redo??[];draft=[];selected=-1;mode.value='pan';refresh();}
- function position(e){if(!view||view.disabled||!view.b.length)return null;const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;if(x<view.left||x>view.right||y<20||y>240)return null;const i=Math.min(view.b.length-1,Math.max(0,Math.floor((x-view.left)/view.step)));return {t:view.b[i].t,p:Math.max(Number.MIN_VALUE,view.hi-(y-20)/220*(view.hi-view.lo))};}
+ function position(e){if(!view||view.disabled||!view.b.length)return null;const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;if(x<view.left||x>view.right||y<20||y>240)return null;const i=Math.min(view.b.length-1,Math.max(0,Math.floor((x-view.left)/view.step)));return {t:view.b[i].t,p:Math.max(Number.MIN_VALUE,view.inverse?view.inverse(y):view.hi-(y-20)/220*(view.hi-view.lo))};}
  function handle(e){
   if(mode.value==='pan')return false;
   if(view?.disabled){status.textContent='렌코에서는 시간축 기반 작도를 지원하지 않습니다.';return true;}
@@ -53,7 +56,9 @@ export function createDrawingController(root,canvas,render){
  $('hide').onclick=()=>{if(items[selected])commit(()=>items[selected].hidden=!items[selected].hidden);};
  $('duplicate').onclick=()=>{if(items[selected]&&items.length<200)commit(()=>{items.push({...copy(items[selected]),locked:false});selected=items.length-1;});};
  $('apply').onclick=()=>{if(items[selected]&&!items[selected].locked)commit(()=>{items[selected].color=$('color').value;items[selected].label=$('label').value.slice(0,120);});};
- async function signature(rows){if(!crypto.subtle)throw Error('보안 컨텍스트 필요');const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(rows)));return Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('');}
+ async function signature(rows){if(!crypto.subtle)throw Error('보안 컨텍스트 필요');if(!hashCache.has(rows))hashCache.set(rows,crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(rows))).then(d=>Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('')));return hashCache.get(rows);}
+ $('local-save').onclick=async()=>{try{const rows=dataset,snapshot=copy(items),hash=await signature(rows);localStorage.setItem('chart-atlas.observatory.drawings.v1.'+hash,JSON.stringify({schema:1,hash,items:snapshot}));status.textContent='현재 데이터셋 작도를 기기에 저장했습니다.';}catch(e){status.textContent=e.message;}};
+ $('local-load').onclick=async()=>{try{const rows=dataset,hash=await signature(rows);if(rows!==dataset)throw Error('데이터셋이 변경되었습니다.');const value=JSON.parse(localStorage.getItem('chart-atlas.observatory.drawings.v1.'+hash)||'null');if(!value||value.schema!==1||value.hash!==hash)throw Error('저장된 작도가 없습니다.');const next=validateDrawings(value.items);if(confirm('현재 데이터셋의 작도를 저장된 내용으로 교체할까요?'))commit(()=>{items=next;selected=-1;});status.textContent='작도 복원 처리 완료';}catch(e){status.textContent=e.message;}};
  $('export').onclick=async()=>{try{const rows=dataset,snapshot=copy(items),hash=await signature(rows);const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify({schema:1,hash,items:snapshot})],{type:'application/json'}));a.href=url;a.download='chart-atlas-drawings.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){status.textContent=e.message;}};
  $('import').onchange=async()=>{try{const f=$('import').files[0];if(!f)return;if(f.size>1024*1024)throw Error('1MB 제한');const rows=dataset,parsed=JSON.parse(await f.text()),hash=await signature(rows);if(dataset!==rows||parsed.schema!==1||parsed.hash!==hash)throw Error('현재 데이터셋과 일치하지 않습니다.');const next=validateDrawings(parsed.items);if(confirm('현재 작도를 가져온 작도로 교체합니까?'))commit(()=>{items=next;selected=-1;});}catch(e){status.textContent=e.message;}finally{$('import').value='';}};
  function paint(ctx,v){
@@ -92,5 +97,5 @@ export function createDrawingController(root,canvas,render){
   ctx.fillStyle=$('color').value;for(const p of draft){ctx.beginPath();ctx.arc(...coord(p),4,0,Math.PI*2);ctx.fill();}
   ctx.restore();
  }
- refresh();return {reset,handle,paint};
+ refresh();return {reset,handle,paint,getSelected:()=>items[selected]?copy(items[selected]):null,isPan:()=>mode.value==='pan'};
 }

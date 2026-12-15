@@ -19,3 +19,5 @@ Draft 3: added 40 pattern guide entries (22 automatic shape rules), confirmed sw
 Draft 4: 40 output series, including KAMA/MFI/TSI/Keltner/SAR/Supertrend; 40 lesson presets and 50 numeric chart exercises (10 types × 5 scenarios); save/restore chart configuration. Drawings and imported market data still require separate files; no automatic scoring of drawn shapes. Comparison count includes main chart. Browser acceptance still pending.
 
 Draft 5: CSV quoted fields, Korean/English header mapping, strict date checks and explicit import confirmation. Render cache and pointer animation-frame throttling; analysis limited to recent 2,000 aggregated bars and labeled accordingly. No guarantee of holiday validation or non-KST session support.
+
+Draft 6: logarithmic/linear price scale, touch/keyboard crosshair, fullscreen, directly edited drawing coordinates, explicit dataset-hash local drawing persistence, approximate volume-profile projection. Current 3D views use Canvas projection, not WebGL; no claim of actual price-level traded volume.
