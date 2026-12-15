@@ -11,17 +11,24 @@
   <meta property="og:image" content="assets/observatory-hero.webp">
   <title>CHART ATLAS — 차트 읽는 눈을 기르다</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="pwa/icon-180.png">
+  <script src="js/foundation/theme-init.js"></script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="academy.css">
+  <link rel="stylesheet" href="css/foundation.css">
   <script defer src="js/lessons.js"></script>
   <script defer src="js/academy-content.js"></script>
   <script defer src="js/indicators.js"></script>
   <script defer src="js/finance-formulas.js"></script>
   <script defer src="js/app.js"></script>
   <script defer src="js/academy.js"></script>
+  <script type="module" src="js/foundation/main.mjs"></script>
+  <script type="module" src="js/foundation/pwa.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문 바로가기</a>
+  <div id="foundation-save-alert" hidden><span id="foundation-save-message" role="alert"></span><button type="button" id="foundation-save-dismiss">닫기</button></div>
   <div class="ambient ambient-one" aria-hidden="true"></div>
   <div class="ambient ambient-two" aria-hidden="true"></div>
   <header class="site-header">
@@ -39,9 +46,10 @@
       <a href="#glossary" data-nav="glossary">용어 사전</a>
     </nav>
     <button id="mobile-menu" class="menu-button" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span><span></span></button>
-    <a class="header-cta" href="#curriculum">학습 시작 <span aria-hidden="true">↗</span></a>
+    <a class="header-cta" href="#academy-rooms">교육관 <span aria-hidden="true">↗</span></a>
   </header>
   <nav class="mobile-nav" id="mobile-nav" aria-label="모바일 메뉴" hidden>
+    <a href="#academy-rooms">8개 전문 교육관</a>
     <a href="#curriculum">커리큘럼</a><a href="#laboratory">차트 실습실</a><a href="#patterns">캔들 도감</a><a href="#dojo">캔들 문제은행</a><a href="#products">ETF·선물</a><a href="#challenge">실전 챌린지</a><a href="#glossary">용어 사전</a>
   </nav>
   <main id="main">
@@ -58,6 +66,14 @@
       <div class="hero-bottom container"><span>SCROLL TO EXPLORE <b>↓</b></span><span>NO SIGN-UP · NO API KEYS · 100% LOCAL LEARNING</span></div>
     </section>
 
+    <section id="academy-rooms" class="section container" aria-labelledby="academy-rooms-title">
+      <div class="section-kicker">ACADEMY FOUNDATION</div>
+      <h2 id="academy-rooms-title" class="section-heading">8개 전문 교육관</h2>
+      <p id="foundation-route-status" role="status"></p>
+      <div class="foundation-toolbar"><label>교육관 이동 <select id="foundation-room-select"><option value="">교육관 선택</option></select></label><label>화면 테마 <select id="foundation-theme"><option value="light">라이트</option><option value="dark">다크</option><option value="system">시스템</option></select></label><button type="button" id="foundation-install" hidden>앱 설치</button><p id="foundation-pwa-status" role="status"></p></div>
+      <div id="foundation-dashboard" hidden><p id="foundation-progress"></p><p id="foundation-storage-status" role="status"></p><div class="foundation-links"><a id="foundation-next" hidden></a><a id="foundation-recent" hidden></a><a href="#/replay">훈련으로 이동</a></div><details><summary>난이도·카테고리별 진도</summary><div id="foundation-breakdown"></div></details><details><summary>완료 레슨</summary><ul id="foundation-completed"></ul></details><details><summary>오답 문제</summary><ul id="foundation-wrong"></ul><a href="#dojo">기존 오답 훈련 시작</a></details><div class="foundation-toolbar"><button id="foundation-backup" type="button">기록 백업</button><label>기록 복원 <input id="foundation-restore" type="file" accept=".json,application/json"></label><button id="foundation-reset" type="button">기록 초기화</button></div></div>
+      <noscript>교육관 내비게이션에는 JavaScript가 필요합니다. 기존 메뉴를 사용할 수 있습니다.</noscript>
+    </section>
     <section class="intro section container" aria-labelledby="intro-heading">
       <div class="section-kicker"><span>01</span> THE LEARNING PATH</div>
       <div class="intro-grid">

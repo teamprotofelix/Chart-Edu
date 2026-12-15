@@ -1,0 +1,2 @@
+# Storage
+Legacy completed.v1 and dojo.v2 keys stay authoritative, so no destructive migration is needed. Backup v1 validates known lesson/question IDs and theme, then replaces only four owned keys after confirmation. Rollback is best-effort if browser storage is unavailable. Recent lesson is recorded only on new visits. No data is transmitted.

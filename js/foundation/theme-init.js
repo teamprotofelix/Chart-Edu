@@ -1,0 +1,1 @@
+(()=>{let p="light";try{const v=localStorage.getItem("chart-atlas.theme.v1");if(["light","dark","system"].includes(v))p=v;}catch{}document.documentElement.dataset.theme=p==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.dataset.preference=p;})();

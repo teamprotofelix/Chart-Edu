@@ -39,3 +39,11 @@
 - Added per-lesson visual aids in the lesson dialog: chart sketches, indicator diagrams, product structure diagrams, and pattern previews.
 - Added quick concept cards under each lesson visual to improve readability for beginners.
 - Improved mobile rendering for lesson visuals.
+
+
+## v2.2.0 — Academy Foundation (draft)
+- Eight rooms and lesson links; preserve legacy navigation.
+- Light/dark/system themes; preserve dark illustration/chart panels.
+- Local progress and validated backup/restore, reset, recent learning.
+- Installable PWA shell, offline cache, relative paths.
+- Manual CI and local checks. See verification report for unresolved runtime checks.

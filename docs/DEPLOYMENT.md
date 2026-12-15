@@ -1,0 +1,2 @@
+# Deployment
+Keep existing CNAME and .nojekyll. Serve from HTTPS or localhost; use python3 -m http.server 8080 for local testing. Preview repository/DNS require separate approval. No production deployment or settings changes were performed.

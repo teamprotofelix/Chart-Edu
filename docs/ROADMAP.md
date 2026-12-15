@@ -1,0 +1,2 @@
+# Roadmap
+v2.2.0 Academy Foundation; v2.3.0 Expanded Investment Academy; v2.4.0 Advanced Chart Observatory; v2.5.0 Investment Strategy Library; v2.6.0 Market Replay Arena; v2.7.0 Quant Strategy Laboratory; v2.8.0 Virtual Trading Exchange; v2.9.0 Risk & Portfolio Intelligence; v3.0.0 Investment Intelligence Academy.
