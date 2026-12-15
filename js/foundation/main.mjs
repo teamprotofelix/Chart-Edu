@@ -1,5 +1,5 @@
 import {rooms,resolveRoute,validateLegacy,validateBank,readProgress} from "./foundation.mjs";
-import {KEYS,THEMES,snapshot,restore,validateBackup,resolvedTheme} from "./storage.mjs";
+import {KEYS,THEMES,snapshot,restore,validateBackup,resolvedTheme,emptyExpanded} from "./storage.mjs";
 const $=id=>document.getElementById(id),host=$("academy-rooms"),data=window.ATLAS_DATA;
 const questions=window.ATLAS_ACADEMY?.bank||[],ls=data.lessons.map(l=>l.id),qs=questions.map(q=>q.id);
 const errors=[...validateLegacy(data),...validateBank(questions,data.patterns)];
@@ -35,7 +35,7 @@ function applyTheme(){const value=resolvedTheme(preference,media.matches);docume
 theme.addEventListener("change",()=>{if(!THEMES.includes(theme.value))return;preference=theme.value;try{localStorage.setItem(KEYS.theme,preference);}catch{say("테마는 현재 세션에만 적용됩니다.");}applyTheme();});media.addEventListener("change",()=>{if(preference==="system")applyTheme();});applyTheme();
 $("foundation-backup").addEventListener("click",()=>{try{if(errors.length)throw Error("콘텐츠 검증 오류");const value=snapshot(localStorage,ls,qs),url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:"application/json"})),a=el("a");a.href=url;a.download="chart-atlas-learning.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);say("백업 파일을 생성했습니다.");}catch(e){say("백업 실패: "+e.message);}});
 const input=$("foundation-restore");input.addEventListener("change",async()=>{try{if(errors.length)throw Error("콘텐츠 검증 오류");const f=input.files[0];if(!f)return;if(f.size>1024*1024)throw Error("파일 크기가 1MB를 초과합니다.");const v=JSON.parse(await f.text());validateBackup(v,ls,qs);if(!confirm("현재 학습 기록과 설정을 백업 파일로 교체할까요?"))return;restore(localStorage,v,ls,qs);location.reload();}catch(e){say("복원 실패: "+e.message);}finally{input.value="";}});
-$("foundation-reset").addEventListener("click",()=>{try{if(errors.length)throw Error("콘텐츠 검증 오류");if(!confirm("이 브라우저의 레슨 완료와 문제 풀이 기록을 초기화할까요?"))return;restore(localStorage,{app:"chart-atlas",schemaVersion:1,completed:[],dojo:{total:0,missed:[]},theme:preference,recent:null},ls,qs);location.reload();}catch(e){say("초기화 실패: "+e.message);}});
+$("foundation-reset").addEventListener("click",()=>{try{if(errors.length)throw Error("콘텐츠 검증 오류");if(!confirm("이 브라우저의 레슨 완료와 문제 풀이 기록을 초기화할까요?"))return;restore(localStorage,{app:"chart-atlas",schemaVersion:1,completed:[],dojo:{total:0,missed:[]},theme:preference,recent:null,expanded:emptyExpanded()},ls,qs);location.reload();}catch(e){say("초기화 실패: "+e.message);}});
 const roomSelect=$("foundation-room-select");
 for(const r of rooms){const option=el("option",r.title);option.value="#/"+r.id;roomSelect.append(option);}
 roomSelect.addEventListener("change",()=>{if(roomSelect.value){if(location.hash===roomSelect.value)route();else location.hash=roomSelect.value;}});

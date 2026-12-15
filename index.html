@@ -17,14 +17,17 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="academy.css">
   <link rel="stylesheet" href="css/foundation.css">
+  <link rel="stylesheet" href="css/expanded.css">
   <script defer src="js/lessons.js"></script>
   <script defer src="js/academy-content.js"></script>
+  <script defer src="js/expanded-content.js"></script>
   <script defer src="js/indicators.js"></script>
   <script defer src="js/finance-formulas.js"></script>
   <script defer src="js/app.js"></script>
   <script defer src="js/academy.js"></script>
   <script type="module" src="js/foundation/main.mjs"></script>
   <script type="module" src="js/foundation/pwa.mjs"></script>
+  <script type="module" src="js/expanded-ui.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -90,10 +93,12 @@
     <section id="curriculum" class="section curriculum-section" aria-labelledby="curriculum-title">
       <div class="container">
         <div class="section-kicker"><span>02</span> THE KNOWLEDGE LIBRARY</div>
-        <div class="section-row"><div><h2 class="section-heading" id="curriculum-title">기술적 분석 <em>커리큘럼</em></h2><p class="section-lead">무엇을 보는지부터 왜 신뢰할 수 없는 상황이 생기는지까지. 레슨별로 이해하고 확인하세요.</p></div>
+        <div class="section-row"><div><h2 class="section-heading" id="curriculum-title">종합 투자 <em>커리큘럼</em></h2><p class="section-lead">무엇을 보는지부터 왜 신뢰할 수 없는 상황이 생기는지까지. 레슨별로 이해하고 확인하세요.</p></div>
           <div class="progress-box"><div class="progress-head"><span>나의 학습 진도</span><b id="progress-text">0 / 0</b></div><div class="progress-rail" role="progressbar" aria-label="학습 진도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-rail"><span id="progress-fill"></span></div><small>이 브라우저에만 저장됩니다.</small></div>
         </div>
         <div class="level-tools"><strong>LEVEL / 학습 난이도 선택</strong><div id="level-filter" class="level-chips" role="group" aria-label="학습 난이도"><button type="button" data-level="전체" class="active" aria-pressed="true">전체 경로</button><button type="button" data-level="초급" aria-pressed="false">01 초급 · 첫 걸음</button><button type="button" data-level="중급" aria-pressed="false">02 중급 · 분석 능력</button><button type="button" data-level="고급" aria-pressed="false">03 고급 · 구조·검증</button></div></div>
+        <h3>6단계 학습 과정</h3><p>기존 난이도와 별도로 분류한 학습 경로입니다. 과정 평가와 즐겨찾기는 브라우저에 보존되며 백업할 수 있습니다.</p><div id="expanded-courses" class="foundation-grid"></div><section class="foundation-room" aria-labelledby="learning-path-title"><h3 id="learning-path-title">주제별 추천 학습 경로</h3><div id="expanded-paths" class="foundation-grid"></div></section>
+        <section class="foundation-room" aria-labelledby="expanded-search-heading"><h3 id="expanded-search-heading">아카데미 통합 검색</h3><div class="foundation-toolbar"><label>레슨·용어·과정 검색<input id="expanded-search-input" type="search" autocomplete="off" placeholder="예: PER, 눌림목, 위험관리"></label></div><div id="expanded-search-results" aria-live="polite"></div></section>
         <div class="curriculum-tools"><div id="category-filter" class="chips" aria-label="레슨 분류"></div><label class="search-wrap"><span aria-hidden="true">⌕</span><input id="lesson-search" type="search" placeholder="지표, 개념, 키워드 검색" autocomplete="off" aria-label="레슨 검색"><kbd>/</kbd></label></div>
         <div class="curriculum-count" id="curriculum-count"></div>
         <div id="lessons-grid" class="lessons-grid"></div>
@@ -197,7 +202,8 @@
       </div>
     </section>
 
-    <section id="glossary" class="section glossary-section" aria-labelledby="glossary-title"><div class="container"><div class="section-kicker"><span>06</span> REFERENCE DESK</div><div class="section-row"><div><h2 class="section-heading" id="glossary-title">헷갈리는 용어, <em>한 번에.</em></h2><p class="section-lead">낯선 용어는 검색하고, 연결된 레슨에서 문맥까지 확인하세요.</p></div><label class="search-wrap"><span aria-hidden="true">⌕</span><input id="glossary-search" type="search" placeholder="용어 검색" aria-label="용어 사전 검색"></label></div><div id="glossary-grid" class="glossary-grid"></div></div></section>
+    <section class="section container" id="expanded-experiments" aria-labelledby="expanded-experiments-title"><h2 class="section-heading" id="expanded-experiments-title">금융 교육 <em>실험실</em></h2><p>가상 입력을 이용한 교육용 실험입니다. 예상 수익이나 거래 권유가 아닙니다.</p><div id="expanded-labs" class="foundation-grid"></div></section>
+    <section id="glossary" class="section glossary-section" aria-labelledby="glossary-title"><div class="container"><div class="section-kicker"><span>06</span> REFERENCE DESK</div><div class="section-row"><div><h2 class="section-heading" id="glossary-title">헷갈리는 용어, <em>한 번에.</em></h2><p class="section-lead">낯선 용어는 검색하고, 연결된 레슨에서 문맥까지 확인하세요.</p></div><label class="search-wrap"><span aria-hidden="true">⌕</span><input id="glossary-search" type="search" placeholder="용어 검색" aria-label="용어 사전 검색"></label></div><div class="foundation-toolbar"><label>교육 분야<select id="glossary-category"><option value="0">전체</option></select></label><label>정렬<select id="glossary-sort"><option value="ko">가나다순</option><option value="en">영문순</option></select></label><label><input type="checkbox" id="glossary-favorites-only"> 즐겨찾기만</label></div><div id="glossary-recent" class="foundation-toolbar" aria-label="최근 검색"></div><div id="glossary-grid" class="glossary-grid"></div></div></section>
 
     <section class="final-banner section container"><div class="final-art"></div><div class="final-content"><div class="section-kicker"><span>∞</span> A BETTER QUESTION</div><h2>“오를까요?”보다,<br><em>“무엇을 확인해야 할까요?”</em></h2><p>추세는 존재하는가. 방향은 어디인가. 강도는 충분한가. 지속되는가. 전환은 확인되었는가.</p><a href="#curriculum" class="btn btn-primary">첫 번째 레슨으로 돌아가기 ↗</a></div></section>
   </main>
