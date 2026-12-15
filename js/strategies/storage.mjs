@@ -20,7 +20,8 @@ export function checkedState(x){
 }
 export function recordVersion(state,id,definition){
  const d=validateDefinition(definition),existing=state.records.find(r=>r.id===id);
- const records=existing?state.records.map(r=>r.id!==id?r:{id,versions:[...r.versions,{version:r.versions.at(-1).version+1,definition:d}].slice(-10)}):[...state.records,{id,versions:[{version:1,definition:d}]}];
+ if(existing&&existing.versions.length>=10)throw Error('버전 10개 제한: 백업 후 새 전략으로 복제하세요.');
+ const records=existing?state.records.map(r=>r.id!==id?r:{id,versions:[...r.versions,{version:r.versions.at(-1).version+1,definition:d}]}):[...state.records,{id,versions:[{version:1,definition:d}]}];
  return checkedState({...state,records});
 }
 export function readState(storage){const raw=storage.getItem(STRATEGY_KEY);return {raw,value:raw===null?fresh():checkedState(JSON.parse(raw))};}
