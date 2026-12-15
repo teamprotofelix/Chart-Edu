@@ -1,6 +1,395 @@
 import {observatory as O} from '../observatory/core.mjs';
 import {definitions} from './rules.mjs';
+// Deliberately selected teaching counterexamples, not random samples or evidence of an edge.
+// Both cases satisfy the entry condition at marker; next 5 closes move in opposite directions.
+export const caseMarkers={
+ "trend.ma-cross": [
+  [
+   6,
+   -680719383,
+   90
+  ],
+  [
+   4,
+   -976666280,
+   100
+  ]
+ ],
+ "trend.ma-stack": [
+  [
+   0,
+   -1679801649,
+   49
+  ],
+  [
+   0,
+   974634112,
+   79
+  ]
+ ],
+ "trend.donchian": [
+  [
+   8,
+   1200692782,
+   70
+  ],
+  [
+   10,
+   413550577,
+   74
+  ]
+ ],
+ "trend.supertrend": [
+  [
+   0,
+   -1125354302,
+   18
+  ],
+  [
+   5,
+   -472175331,
+   122
+  ]
+ ],
+ "trend.ichimoku": [
+  [
+   0,
+   -901378457,
+   82
+  ],
+  [
+   4,
+   -1787734088,
+   79
+  ]
+ ],
+ "breakout.range": [
+  [
+   8,
+   -1412733683,
+   25
+  ],
+  [
+   10,
+   -184795950,
+   52
+  ]
+ ],
+ "breakout.period-high": [
+  [
+   8,
+   1931151870,
+   69
+  ],
+  [
+   5,
+   -1976538509,
+   92
+  ]
+ ],
+ "breakout.volatility": [
+  [
+   8,
+   1779030613,
+   45
+  ],
+  [
+   18,
+   893289354,
+   28
+  ]
+ ],
+ "breakout.volume-break": [
+  [
+   16,
+   -1917910340,
+   33
+  ],
+  [
+   8,
+   736525421,
+   57
+  ]
+ ],
+ "breakout.orb": [
+  [
+   8,
+   -640577873,
+   3
+  ],
+  [
+   10,
+   -2031691920,
+   11
+  ]
+ ],
+ "pullback.ma-pull": [
+  [
+   12,
+   433315046,
+   22
+  ],
+  [
+   5,
+   -1207321218,
+   50
+  ]
+ ],
+ "pullback.channel-pull": [
+  [
+   12,
+   1948364484,
+   12
+  ],
+  [
+   5,
+   307832949,
+   35
+  ]
+ ],
+ "pullback.retest": [
+  [
+   12,
+   -1947997672,
+   114
+  ],
+  [
+   12,
+   -933988717,
+   72
+  ]
+ ],
+ "pullback.fib": [
+  [
+   6,
+   78290646,
+   82
+  ],
+  [
+   12,
+   -1562345618,
+   36
+  ]
+ ],
+ "pullback.higher-low": [
+  [
+   7,
+   -1802850186,
+   34
+  ],
+  [
+   12,
+   137157899,
+   29
+  ]
+ ],
+ "mean.rsi": [
+  [
+   4,
+   831787118,
+   110
+  ],
+  [
+   5,
+   -905888258,
+   64
+  ]
+ ],
+ "mean.bollinger": [
+  [
+   5,
+   -2032840484,
+   84
+  ],
+  [
+   5,
+   -2032945213,
+   67
+  ]
+ ],
+ "mean.deviation": [
+  [
+   5,
+   -1409218167,
+   74
+  ],
+  [
+   5,
+   -1409113438,
+   62
+  ]
+ ],
+ "mean.vwap-mean": [
+  [
+   4,
+   -597289368,
+   67
+  ],
+  [
+   4,
+   2057146393,
+   61
+  ]
+ ],
+ "mean.range-mean": [
+  [
+   4,
+   -407253649,
+   43
+  ],
+  [
+   9,
+   -1198615376,
+   36
+  ]
+ ],
+ "reversal.double": [
+  [
+   13,
+   -529020478,
+   99
+  ],
+  [
+   13,
+   2125624741,
+   60
+  ]
+ ],
+ "reversal.head-shoulders": [
+  [
+   5,
+   539215146,
+   42
+  ],
+  [
+   5,
+   539319875,
+   65
+  ]
+ ],
+ "reversal.divergence": [
+  [
+   13,
+   500555464,
+   102
+  ],
+  [
+   5,
+   1514354961,
+   76
+  ]
+ ],
+ "reversal.structure": [
+  [
+   13,
+   1791254700,
+   40
+  ],
+  [
+   13,
+   1791359429,
+   62
+  ]
+ ],
+ "reversal.candle": [
+  [
+   13,
+   -570785538,
+   39
+  ],
+  [
+   13,
+   2083754952,
+   31
+  ]
+ ],
+ "intraday.gap-follow": [
+  [
+   18,
+   1448499913,
+   26
+  ],
+  [
+   18,
+   -192031622,
+   52
+  ]
+ ],
+ "intraday.gap-fill": [
+  [
+   19,
+   -476710245,
+   26
+  ],
+  [
+   19,
+   537193981,
+   26
+  ]
+ ],
+ "intraday.vwap-reclaim": [
+  [
+   7,
+   1207146445,
+   90
+  ],
+  [
+   18,
+   -433385090,
+   62
+  ]
+ ],
+ "intraday.relative-volume": [
+  [
+   16,
+   336222618,
+   79
+  ],
+  [
+   15,
+   738421572,
+   80
+  ]
+ ],
+ "intraday.intraday-turn": [
+  [
+   7,
+   138294411,
+   94
+  ],
+  [
+   17,
+   -2128864433,
+   97
+  ]
+ ],
+ "swing.near-high": [
+  [
+   0,
+   1431233160,
+   62
+  ],
+  [
+   0,
+   -209298375,
+   58
+  ]
+ ],
+ "swing.contraction": [
+  [
+   15,
+   -281766953,
+   187
+  ],
+  [
+   5,
+   -1341928952,
+   90
+  ]
+ ]
+};
 export function preset(s,kind='normal'){
+ const m=caseMarkers[s.id]?.[kind==='normal'?0:1];if(m)return {scenario:m[0],seed:m[1],marker:m[2],frame:definitions[s.id].frame};
  const seed=Array.from(s.id).reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))|0,719);
  return {scenario:kind==='normal'?s.good:s.bad,seed:kind==='normal'?seed:seed^0x5f3759df,frame:definitions[s.id]?.frame??(s.slug==='multi-frame'?'D':'15')};
 }
