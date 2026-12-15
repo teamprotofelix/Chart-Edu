@@ -64,7 +64,9 @@ with sync_playwright() as p:
     page.wait_for_function("navigator.serviceWorker.controller !== null")
     context.set_offline(True)
     page.goto(base+"#/academy")
+    page.reload(wait_until="load")
     expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(80)
+    expect(page.locator(".foundation-card")).to_have_count(8)
     page.goto(base+"#/lesson/2")
     expect(page.locator("#lesson-dialog")).to_be_visible()
     assert not errors, errors

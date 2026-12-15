@@ -59,3 +59,6 @@ Merge decision: HOLD pending real integrated browser gate and remaining scope re
 
 ## Public repository CI re-enabled (2026-12-15)
 GitHub API confirms public visibility. The previous missing run was caused by the workflow_dispatch-only trigger, not an observed billing rejection. Standard ubuntu-latest runners will run Node regressions and the Chromium integration gate on PR events; no artifact or cache upload is configured. The earlier local-environment limitations remain historical evidence. See the PR Checks tab for actual results; do not treat a queued run as passing.
+
+## CI compatibility correction (2026-12-15)
+Run 49496335693: Node regression 6/6 PASS. Chromium setup FAILED before tests because ubuntu-latest resolved to Ubuntu 26.04, unsupported by Playwright 1.58.0. Pin both jobs to Ubuntu 24.04 LTS, preserving all test steps and the pinned Playwright version. Strengthen offline browser gate with an actual offline reload (not hash navigation alone). New PR run results pending; no production approval implied.
