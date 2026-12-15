@@ -12,6 +12,8 @@ export const rooms = Object.freeze([
 export function resolveRoute(hash) {
   if(hash==="#/" || hash==="#") return {target:"home",room:null};
   if(!hash.startsWith("#/")) return null;
+  const match=/^#\/lesson\/(\d+)$/.exec(hash);
+  if(match&&Number.isSafeInteger(Number(match[1])))return {target:"curriculum",room:"academy",lessonId:Number(match[1])};
   const room=rooms.find(r=>hash==="#/"+r.id);
   return room?{target:room.target,room:room.id}:{target:"academy-rooms",room:null,unknown:true};
 }
@@ -40,3 +42,12 @@ export function readProgress(storage,lessonIds,questionIds){
   if(dojo!==null&&(!Number.isInteger(dojo?.total)||dojo.total<0||!Array.isArray(dojo?.missed)))warnings.push("chart-atlas.dojo.v2");
   return {completed:[...new Set(Array.isArray(raw)?raw.filter(x=>allowed.has(x)):[])],total:Number.isInteger(dojo?.total)&&dojo.total>=0?dojo.total:0,missed:[...new Set(Array.isArray(dojo?.missed)?dojo.missed.filter(x=>questions.has(x)):[])],warnings:[...new Set(warnings)]};
 }
+
+export function validateBank(bank,patterns){
+ const errors=[],ids=new Set(),pats=new Set(patterns.map(p=>p.id));
+ if(!Array.isArray(bank)||bank.length!==75)return ["expected 75 questions"];
+ for(const q of bank){if(!q||typeof q.id!=="string"||ids.has(q.id)||!["초급","중급","고급"].includes(q.level)||!Array.isArray(q.options)||q.options.length!==4||!Number.isInteger(q.answer)||q.answer<0||q.answer>=4||typeof q.q!=="string"||!q.explain||(q.pat!==null&&!pats.has(q.pat)))errors.push("invalid question "+q?.id);ids.add(q?.id);}
+ return errors;
+}
+export const contentTypes=Object.freeze({Lesson:["id","slug","title","category","level"],Glossary:["term","definition"],Pattern:["id","ko","bars"],Question:["id","options","answer"],Challenge:["id","lessonIds"],LearningPath:["id","lessonIds"],Strategy:["id","description","availability"],Scenario:["id","source"],Experiment:["id","inputs"],Reference:["title","url"]});
+export function validateOHLCV(bars){return Array.isArray(bars)&&bars.every((b,i)=>b&&Number.isFinite(b.timestamp)&&(!i||b.timestamp>bars[i-1].timestamp)&&[b.open,b.high,b.low,b.close,b.volume].every(Number.isFinite)&&b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close)&&b.volume>=0&&typeof b.synthetic==="boolean"&&typeof b.source==="string");}

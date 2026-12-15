@@ -166,7 +166,7 @@ window.ATLAS_ACADEMY.bank=Q;
 setText('dojo-bank-size',Q.length);
 const key='chart-atlas.dojo.v2';
 let records={total:0,missed:[]};try{const raw=JSON.parse(localStorage.getItem(key)||'null');if(raw&&Number.isInteger(raw.total)&&Array.isArray(raw.missed)){records={total:Math.max(0,raw.total),missed:raw.missed.filter(x=>typeof x==='string'&&Q.some(q=>q.id===x))};}}catch{/* unavailable */}
-const save=()=>{try{localStorage.setItem(key,JSON.stringify(records));}catch{/* private mode */}};
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(records));window.dispatchEvent(new Event('atlas-progress'));}catch{window.dispatchEvent(new Event('atlas-storage-error'));}};
 const refreshHistory=()=>{setText('dojo-history',records.total+'문제');setText('dojo-missed',records.missed.length+'문제');$('#dojo-wrong').disabled=records.missed.length===0;};
 refreshHistory();
 let deck=[],pos=0,score=0,answered=false,sessionDone=false;

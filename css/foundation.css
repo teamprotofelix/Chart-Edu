@@ -14,3 +14,23 @@
 .foundation-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
 .foundation-warning{color:var(--red)}
 @media(prefers-reduced-motion:reduce){.foundation-card{transition:none}.foundation-card:hover,.foundation-card:focus-within{transform:none}}
+
+.foundation-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+.foundation-toolbar label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.foundation-toolbar button,.foundation-toolbar select,.foundation-toolbar input{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:10px;max-width:100%}
+.foundation-toolbar input{width:min(100%,260px)}#foundation-dashboard details{margin:12px 0}#foundation-dashboard progress{display:block;width:100%;accent-color:var(--mint)}#foundation-dashboard [hidden],#foundation-install[hidden]{display:none!important}
+:root[data-theme=light]{color-scheme:light;--bg:#f3f6fa;--deep:#e5ebf3;--panel:#fff;--panel2:#eef3f8;--line:#c9d5e2;--academy-edge:#c9d5e2;--ink:#15283e;--muted:#40586d;--faint:#52677b;--gold:#79521f;--mint:#09685d;--blue:#17649b;--red:#b32436;--rise:#bd3445;--fall:#166bb4}
+[data-theme=light] :is(.intro,.curriculum-section,.product-section,.patterns-section,.dojo-section,.glossary-section){background:var(--bg);color:var(--ink)}
+[data-theme=light] :is(.feature-card,.progress-box,.chips button,.search-wrap,.lesson-card,.level-tools,.level-chips button,.product-topic,.sim-card,.sim-outputs span,.sim-compare>div,.sim-switch button,.leverage-results>div,.source-desk,.dojo-stats,.dojo-panel,.dojo-board,.dojo-panel select,.challenge-config,.challenge-config select,.quiz-card,.quiz-option,.quiz-feedback,.glossary-card,.pattern-card,.lesson-dialog,.dialog-header,.lesson-visual-card,.lesson-quick-card,.lesson-content .formula,.lesson-content .practice,.lesson-check){background:var(--panel);color:var(--ink);border-color:var(--line)}
+[data-theme=light] :is(.feature-card,.lesson-card,.product-topic,.sim-card,.dojo-panel,.dojo-board,.quiz-card,.glossary-card,.pattern-card,.lesson-dialog) :is(p,small,h2,h3,h4,label,li,summary,span,b,strong,select,input,button){color:inherit}
+[data-theme=light] :is(.chips button.active,.level-chips button.active,.sim-switch button.active){background:#e6d5b2;color:#18283d}
+[data-theme=light] .lesson-card:hover{background:#eaf1f8}
+[data-theme=light] .search-wrap input{color:var(--ink)}
+[data-theme=light] .quiz-option.correct,[data-theme=light] .dojo-option.correct{background:#d8f0e4;color:#165d43}
+[data-theme=light] .quiz-option.incorrect,[data-theme=light] .dojo-option.incorrect{background:#f9e0e2;color:#922535}
+[data-theme=light] :is(.hero,.site-header,.mobile-nav,.lab-shell,.pattern-diagram,.lesson-svg-frame,.sim-chart,.dojo-visual,.final-banner,.footer){color:#eff4f1;--ink:#eff4f1;--muted:#a4b5c3;--faint:#a4b5c3;--gold:#edc795;--mint:#65e5ca;--blue:#75b9ed;--rise:#f06d74;--fall:#68b8f2;color-scheme:dark}
+[data-theme=light] .footer,[data-theme=light] .final-banner{background:#101f31}
+[data-theme=light] .lab-shell{--panel:#101f31;--line:rgba(156,193,218,.22)}
+[data-theme=light] .lesson-dialog .dialog-close{color:var(--ink)}
+.foundation-card a[aria-current]{outline:2px solid var(--mint);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.hero-art{animation:none!important}}
