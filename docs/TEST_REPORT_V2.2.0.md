@@ -56,3 +56,6 @@ The optional browser script is newly added, NOT RUN. Manual checks still require
 - No operational main merge, production deployment, Pages/DNS changes or branch protection changes performed.
 
 Merge decision: HOLD pending real integrated browser gate and remaining scope review. GitHub Actions quota itself is not a blocker under Local-First Verification.
+
+## Public repository CI re-enabled (2026-12-15)
+GitHub API confirms public visibility. The previous missing run was caused by the workflow_dispatch-only trigger, not an observed billing rejection. Standard ubuntu-latest runners will run Node regressions and the Chromium integration gate on PR events; no artifact or cache upload is configured. The earlier local-environment limitations remain historical evidence. See the PR Checks tab for actual results; do not treat a queued run as passing.
