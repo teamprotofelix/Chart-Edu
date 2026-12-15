@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+import {rooms,resolveRoute,validateLegacy,adaptLesson,readProgress} from "../js/foundation/foundation.mjs";
+const ctx=vm.createContext({window:{}});
+for(const path of ["js/lessons.js","js/academy-content.js"])vm.runInContext(fs.readFileSync(new URL("../"+path,import.meta.url),"utf8"),ctx);
+const data=ctx.window.ATLAS_DATA;
+assert.deepEqual(validateLegacy(data),[]);
+assert.equal(rooms.length,8);
+assert.equal(new Set(rooms.map(r=>r.id)).size,8);
+for(const r of rooms)assert.equal(resolveRoute("#/"+r.id).target,r.target);
+assert.equal(resolveRoute("#/unknown").unknown,true);
+assert.equal(resolveRoute("#curriculum"),null);
+assert.equal(resolveRoute("#/").target,"home");
+for(const l of data.lessons){const adapted=adaptLesson(l);assert.equal(adapted.id,l.id);assert.equal(adapted.slug,l.slug);assert.equal(adapted.legacy,l);}
+assert.ok(validateLegacy({...data,lessons:[...data.lessons.slice(0,-1),data.lessons[0]]}).length);
+const storage={getItem:k=>k.endsWith("completed.v1")?"[1,1,999]":'{"total":3,"missed":["q1","q1","unknown"]}'};
+assert.deepEqual(readProgress(storage,[1,2],["q1"]),{completed:[1],total:3,missed:["q1"],warnings:[]});
+assert.equal(readProgress({getItem(){throw Error("denied");}},[],[]).warnings.length,2);
+console.log("PASS: foundation registry, legacy adapter, route resolution, read-only progress");

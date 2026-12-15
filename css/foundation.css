@@ -1,0 +1,16 @@
+/* Additive foundation styling; existing theme remains unchanged in this draft. */
+#academy-rooms{padding-block:64px;scroll-margin-top:24px}
+.foundation-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-block:24px}
+.foundation-card,.foundation-room{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:22px;min-width:0}
+.foundation-card{display:flex;flex-direction:column;gap:8px;transition:transform .18s}
+.foundation-card:hover,.foundation-card:focus-within{transform:translateY(-3px)}
+.foundation-card small,.foundation-state{color:var(--gold)}
+.foundation-card h3,.foundation-room h3{margin:0;color:var(--ink)}
+.foundation-card p,.foundation-room p{margin:0;color:var(--muted)}
+.foundation-card a,.foundation-links a,.foundation-room li a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.foundation-card a{margin-top:auto;padding-block:8px}
+.foundation-card a[aria-current]{font-weight:bold}
+.foundation-room{margin-top:16px;scroll-margin-top:28px}
+.foundation-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.foundation-warning{color:var(--red)}
+@media(prefers-reduced-motion:reduce){.foundation-card{transition:none}.foundation-card:hover,.foundation-card:focus-within{transform:none}}

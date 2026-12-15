@@ -249,3 +249,8 @@ The four WebP images are conceptual artwork, not actual price charts. External e
 <p align="center"><strong>Ask not only where the market might go, but what the evidence actually shows.</strong></p>
 <p align="center">CHART ATLAS · Financial Education Academy · TeamProtoFelix</p>
 <p align="center"><a href="https://chart-edu.moip.ai.kr/">Start learning</a></p>
+
+
+## Academy Foundation (development draft)
+
+The additive eight-room foundation is in development; the released version remains v2.1. See [verification status](docs/TEST_REPORT_V2.2.0.md) for local commands and outstanding scope.
