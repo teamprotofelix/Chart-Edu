@@ -20,6 +20,7 @@ with sync_playwright() as p:
     expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(180)
     assert page.evaluate("window.ATLAS_ACADEMY.bank.length")==75
     expect(page.locator(".expanded-course")).to_have_count(6)
+    expect(page.locator(".expanded-path")).to_have_count(10)
     expect(page.locator(".expanded-experiment")).to_have_count(6)
     page.locator("#expanded-search-input").fill("PER")
     expect(page.locator("#expanded-search-results")).to_contain_text("PER")
@@ -46,6 +47,8 @@ with sync_playwright() as p:
     page.goto(base+"#/lesson/81")
     expect(page.locator("#lesson-dialog")).to_be_visible()
     expect(page.locator("#lesson-article .expanded-case-grid")).to_be_visible()
+    page.locator("[data-lesson-favorite]").click()
+    expect(page.locator("[data-lesson-favorite]")).to_have_attribute("aria-pressed","true")
     page.locator("#dialog-close").click()
     page.goto(base+"#/lesson/999")
     expect(page.locator("#foundation-route-status")).to_contain_text("존재하지 않는 레슨")
@@ -72,7 +75,9 @@ with sync_playwright() as p:
     expect(page.locator("#foundation-progress")).to_contain_text("2 / 180")
     with page.expect_download() as download:
         page.locator("#foundation-backup").click()
-    assert json.loads(download.value.path().read_text())["completed"]==[1,2]
+    saved=json.loads(download.value.path().read_text())
+    assert saved["completed"]==[1,2]
+    assert 81 in saved["expanded"]["lessonFavorites"]
     for theme in ("light","dark","system"):
         page.locator("#foundation-theme").select_option(theme)
         page.reload()
