@@ -15,6 +15,10 @@ with sync_playwright() as p:
         assert root.locator(".strategy-grid .strategy-card").count()==1
         root.get_by_role("button",name="비교 추가",exact=True).click()
         root.get_by_role("button",name="학습 열기",exact=True).click()
+        root.get_by_role('button',name='이후 5개 봉 공개',exact=True).first.click()
+        assert root.get_by_text('체결 손익 아님',exact=False).count()==1
+        root.get_by_role('button',name='기준 시점으로',exact=True).first.click()
+        assert root.get_by_text('체결 손익 아님',exact=False).count()==0
         root.get_by_role("button",name="즐겨찾기",exact=True).click()
         root.get_by_role("button",name="학습 완료",exact=True).click()
         root.get_by_role("button",name="조건 평가 실험",exact=True).click()
