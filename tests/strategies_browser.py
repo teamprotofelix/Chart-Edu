@@ -32,12 +32,13 @@ with sync_playwright() as p:
             root.get_by_role('combobox',name='저장 전략').select_option(saved['records'][0]['id']+'|1')
             root.get_by_role('button',name='저장 전략 복원',exact=True).click()
             assert root.get_by_role('textbox',name='전략 이름').input_value()=='RSI 평균회귀'
+            root.get_by_role('combobox',name='저장 전략').select_option(saved['records'][0]['id']+'|1')
             root.get_by_role('button',name='저장 전략 복제',exact=True).click()
             root.get_by_role('button',name='전략 저장',exact=True).click()
             assert page.evaluate("JSON.parse(localStorage.getItem('chart-atlas.strategy-library.v1')).records.length")==2
             invalid={'schemaVersion':1,'name':'bad','entry':{'op':'eval'}}
             root.get_by_label('전략 JSON 가져오기').set_input_files({'name':'invalid.json','mimeType':'application/json','buffer':json.dumps(invalid).encode()})
-            root.get_by_role('status').get_by_text('지원하지 않는 연산자',exact=False).wait_for()
+            root.locator('.strategy-hero [role=status]').filter(has_text='지원하지 않는 연산자').wait_for()
         root.get_by_role("button",name="전략 비교",exact=True).click()
         assert root.get_by_role("heading",name="전략 비교 (1/4)").count()==1
         root.get_by_role("button",name="연구 노트",exact=True).click()
