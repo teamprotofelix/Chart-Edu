@@ -1,3 +1,6 @@
+# v2.3.0 — Expanded Investment Academy (unreleased draft)
+180 lessons; 200 glossary terms; six courses; six new experiments; session assessments; paired cases; local storage compatibility maintained by design. Not release-ready pending test and financial/content review; see draft test report.
+
 # CHART ATLAS v2.0 — 변경 내역
 
 ## 기존 v1.0 유지

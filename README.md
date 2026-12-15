@@ -256,3 +256,7 @@ The four WebP images are conceptual artwork, not actual price charts. External e
 Eight education rooms, direct lesson routes, light/dark/system theme, local learning record backup/restore, and PWA shell. The existing release remains v2.1 until approved. Run `node tests/smoke.cjs`, `node tests/academy.cjs`, `node tests/foundation.mjs`, `node tests/release.mjs`, `node tests/pwa.cjs`, `node tests/storage-guard.cjs` from the repository root. See [verification status](docs/TEST_REPORT_V2.2.0.md) before merging.
 
 Optional full browser gate: install Python Playwright and its Chromium browser, serve the checkout using `python3 -m http.server 8080`, then run `python3 tests/browser.py http://127.0.0.1:8080/`. See the verification report before production merge.
+
+
+## v2.3.0 Expanded Investment Academy — draft candidate
+The feature branch adds 100 lessons (180 total), 120 glossary entries (200 total), six course groups, course assessments and six financial experiments. The existing 80-lesson release information above remains the baseline description until verification and release. See [draft test report](docs/TEST_REPORT_V2.3.0.md) for limitations.
