@@ -97,7 +97,7 @@ function observatoryCore(){
    case 'Volume':return v;case 'Volume MA':return sma(v);
    case 'OBV':return cumulative((x,i)=>x.v===null?null:i===0||b[i-1].v===null?0:Math.sign(x.c-b[i-1].c)*x.v);
    case 'CMF':return join(sma(b.map(x=>x.v===null?null:x.h===x.l?0:(2*x.c-x.h-x.l)/(x.h-x.l)*x.v)),sma(v),(x,y)=>y?x/y:null);
-   case 'VWAP':{let sum=0,vol=0,day=null,gap=false;return compat.map(x=>{if(x.day!==day){day=x.day;sum=0;vol=0;gap=false;}if(x.v===null)gap=true;if(gap)return null;sum+=(x.h+x.l+x.c)/3*x.v;vol+=x.v;return vol?sum/vol:null;});}
+   case 'VWAP':{if(b.some(x=>x.resolution==='D'||(Number.isFinite(x.end)&&x.end-x.t>=390*minute)))return b.map(()=>null);let sum=0,vol=0,day=null,gap=false;return compat.map(x=>{if(x.day!==day){day=x.day;sum=0;vol=0;gap=false;}if(x.v===null)gap=true;if(gap)return null;sum+=(x.h+x.l+x.c)/3*x.v;vol+=x.v;return vol?sum/vol:null;});}
    case 'AD line':return cumulative(x=>x.v===null?null:x.h===x.l?0:(2*x.c-x.h-x.l)/(x.h-x.l)*x.v);
    default:throw Error('지원하지 않는 지표');
   }
