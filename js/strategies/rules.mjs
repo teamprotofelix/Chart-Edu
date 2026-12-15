@@ -69,7 +69,7 @@ export const definitions={
  'trend.ichimoku':definition(and(gt(met('Tenkan'),met('Kijun')),gt(c,met('Cloud A')),gt(c,met('Cloud B'))),down(c,met('Kijun')),or(lt(c,met('Cloud A')),lt(c,met('Cloud B'))),'9/26/52, 26봉 이전 계산값의 현재 구름; 미래 이동 금지'),
  'breakout.range':definition(and(lt(met('Channel width %',20,1),num(2)),up(c,high)),lt(c,sma),lt(c,low),'직전 20봉 범위폭 2% 미만 뒤 상단 교차'),
  'breakout.period-high':definition(up(c,ind('Donchian high',50,1)),down(c,ind('Donchian high',50,1)),lt(c,ind('Donchian low',20,1)),'직전 50봉 고점 돌파; 돌파 경계는 매 봉 갱신되는 관찰 수준'),
- 'breakout.volatility':definition(up(c,met('Volatility trigger')),sessionClose,lt(c,met('Session open')),'당일 시가 + 전 세션 폭 × 0.5; 15분봉 세션', {risk:or(baseRisk,gt(met('Session gap %'),num(2)))}),
+ 'breakout.volatility':definition(and(gt(met('Minutes into session'),num(15)),up(c,met('Volatility trigger'))),sessionClose,lt(c,met('Session open')),'당일 시가 + 전 세션 폭 × 0.5; 15분봉 세션', {risk:or(baseRisk,gt(met('Session gap %'),num(2)))}),
  'breakout.volume-break':definition(and(up(c,high),gt(v,ind('Volume MA',20,1))),lt(c,sma),lt(c,low),'직전 20봉 고점과 직전 평균 거래량 동시 확인'),
  'breakout.orb':definition(and(gt(met('Minutes into session'),num(30)),gt(c,met('Opening high'))),sessionClose,lt(c,met('Opening low')),'첫 30분 확정 후 상단 이탈, 마감 후보'),
  'pullback.ma-pull':definition(and(trend,lt(price('c',1),ind('SMA',20,1)),up(c,sma)),gt(c,high),lt(c,swingLow),'상승 평균선 아래 조정 후 회복'),
@@ -105,5 +105,5 @@ export function validateDefinition(d){
  if(!d||d.schemaVersion!==1||typeof d.name!=='string'||!d.name.trim()||d.name.length>120)throw Error('전략 이름·버전 오류');
  const out={schemaVersion:1,name:d.name.trim(),evidenceStatus:'educational'};
  for(const phase of ['entry','exit','invalidation','risk']){if(phase==='entry'||d[phase]!=null){validateRule(d[phase]);out[phase]=JSON.parse(JSON.stringify(d[phase]));}else out[phase]=null;}
- out.frame=['15','D'].includes(d.frame)?d.frame:'15';out.side=d.side==='short'?'short':'long';return out;
+ if(d.frame!==undefined&&!['15','D'].includes(d.frame))throw Error('지원하지 않는 시간봉');if(d.side!==undefined&&!['long','short'].includes(d.side))throw Error('지원하지 않는 방향');out.frame=d.frame??'15';out.side=d.side??'long';return out;
 }
