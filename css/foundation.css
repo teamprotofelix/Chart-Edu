@@ -34,3 +34,12 @@
 [data-theme=light] .lesson-dialog .dialog-close{color:var(--ink)}
 .foundation-card a[aria-current]{outline:2px solid var(--mint);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.hero-art{animation:none!important}}
+
+#foundation-save-alert{position:fixed;z-index:9999;bottom:16px;left:16px;right:16px;margin:auto;max-width:680px;padding:12px;background:var(--panel);color:var(--ink);border:2px solid var(--red);border-radius:8px;box-shadow:0 6px 28px #0005}
+#foundation-save-alert[hidden]{display:none}
+#foundation-save-alert button{margin-left:12px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 10px}
+[data-theme=light] .hero-gradient{background:linear-gradient(90deg,rgba(4,12,25,.98),rgba(5,15,27,.75) 65%,rgba(7,17,30,.2)),linear-gradient(0deg,#081421,transparent 29%)}
+[data-theme=light] :is(.dojo-secondary,.small-btn,.back-top){color:#e6f1f6}
+[data-theme=light] .lesson-dialog :is(.lesson-svg-frame,.lesson-svg-frame *){color:#eff4f1}
+[data-theme=light] .sim-card :is(.sim-chart,.sim-chart *){color:#eff4f1}
+[data-theme=light] .lab-shell :is(.control-set select,.segmented){background:#09192b;color:#eff4f1}

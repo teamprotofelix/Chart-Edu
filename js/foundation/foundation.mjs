@@ -7,7 +7,7 @@ export const rooms = Object.freeze([
   {id:"replay",title:"실전 차트 훈련소",en:"Market Replay",target:"dojo",links:[["차트 리플레이","laboratory"],["캔들 문제","dojo"],["챌린지","challenge"]],state:"available",description:"기존 차트 리플레이와 퀴즈로 연습합니다."},
   {id:"trading",title:"모의투자 거래소",en:"Virtual Trading Exchange",target:"room-trading",links:[],state:"planned",description:"v2.8.0 개발 예정입니다. 주문·체결·계좌 기능은 제공하지 않습니다."},
   {id:"risk",title:"위험관리 연구소",en:"Risk Intelligence",target:"products",links:[["금융 계산기","products"]],state:"available",description:"기존 금융상품 계산과 위험 교육을 이용합니다."},
-  {id:"my-academy",title:"나의 투자 아카데미",en:"My Academy",target:"room-my-academy",links:[["이어서 학습","curriculum"],["오답 훈련","dojo"]],state:"partial",description:"기존 브라우저 학습 기록을 읽기 전용으로 확인합니다."}
+  {id:"my-academy",title:"나의 투자 아카데미",en:"My Academy",target:"room-my-academy",links:[["이어서 학습","curriculum"],["오답 훈련","dojo"]],state:"partial",description:"기존 브라우저 학습 진도를 확인하고 기록을 백업·복원합니다."}
 ].map(r=>Object.freeze({...r,links:Object.freeze(r.links.map(Object.freeze)),lessonIds:Object.freeze(r.lessonIds||[])})));
 export function resolveRoute(hash) {
   if(hash==="#/" || hash==="#") return {target:"home",room:null};

@@ -165,10 +165,13 @@ const Q=bank;
 window.ATLAS_ACADEMY.bank=Q;
 setText('dojo-bank-size',Q.length);
 const key='chart-atlas.dojo.v2';
-let records={total:0,missed:[]};try{const raw=JSON.parse(localStorage.getItem(key)||'null');if(raw&&Number.isInteger(raw.total)&&Array.isArray(raw.missed)){records={total:Math.max(0,raw.total),missed:raw.missed.filter(x=>typeof x==='string'&&Q.some(q=>q.id===x))};}}catch{/* unavailable */}
-const save=()=>{try{localStorage.setItem(key,JSON.stringify(records));window.dispatchEvent(new Event('atlas-progress'));}catch{window.dispatchEvent(new Event('atlas-storage-error'));}};
+const readRecords=()=>{const raw=localStorage.getItem(key);if(raw===null)return {total:0,missed:[]};const r=JSON.parse(raw);if(!r||!Number.isSafeInteger(r.total)||r.total<0||!Array.isArray(r.missed)||r.missed.some(x=>typeof x!=='string')||new Set(r.missed).size>r.total)throw Error('invalid dojo records');return {total:r.total,missed:[...new Set(r.missed)]};};
+let records={total:0,missed:[]};try{records=readRecords();}catch{/* preserve the damaged original on subsequent writes */}
+const save=(explicitReset=false)=>{try{if(!explicitReset)readRecords();localStorage.setItem(key,JSON.stringify(records));window.dispatchEvent(new Event('atlas-progress'));}catch{window.dispatchEvent(new Event('atlas-storage-error'));}};
+
 const refreshHistory=()=>{setText('dojo-history',records.total+'문제');setText('dojo-missed',records.missed.length+'문제');$('#dojo-wrong').disabled=records.missed.length===0;};
 refreshHistory();
+window.addEventListener('storage',e=>{if(e.key===key||e.key===null){try{records=readRecords();refreshHistory();}catch{window.dispatchEvent(new Event('atlas-storage-error'));}}});
 let deck=[],pos=0,score=0,answered=false,sessionDone=false;
 function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function pick(){const level=$('#dojo-level').value,type=$('#dojo-type').value,n=$('#dojo-length').value;const eligible=Q.filter(q=>(level==='전체'||q.level===level)&&(type==='전체'||q.type===type));return shuffle(eligible).slice(0,n==='all'?eligible.length:Math.min(+n,eligible.length));}
@@ -178,8 +181,8 @@ function finish(){sessionDone=true;setText('dojo-position','SESSION COMPLETE');s
 function begin(list){deck=list;pos=0;score=0;answered=false;if(!deck.length){setText('dojo-question','선택 조건에 해당하는 문제가 없습니다. 난이도·유형을 바꿔주세요.');$('#dojo-options').innerHTML='';$('#dojo-visual').innerHTML='<div class="dojo-placeholder">◇<span>NO QUESTIONS</span></div>';$('#dojo-next').disabled=true;return;}show();$('#dojo').scrollIntoView({block:'start',behavior:'smooth'});}
 $('#dojo-start').addEventListener('click',()=>begin(pick()));
 $('#dojo-wrong').addEventListener('click',()=>begin(shuffle(Q.filter(q=>records.missed.includes(q.id)))));
-$('#dojo-clear').addEventListener('click',()=>{if(!confirm('이 브라우저의 캔들 훈련 누적 풀이와 오답 기록을 삭제할까요?'))return;records={total:0,missed:[]};save();refreshHistory();});
-$('#dojo-options').addEventListener('click',e=>{const b=e.target.closest('button[data-dojo-answer]');if(!b||answered||sessionDone||!deck.length)return;answered=true;const q=deck[pos],chosen=+b.dataset.dojoAnswer,right=chosen===q.answer;score+=Number(right);records.total++;const wrong=new Set(records.missed);right?wrong.delete(q.id):wrong.add(q.id);records.missed=[...wrong];save();refreshHistory();$('#dojo-options').querySelectorAll('button').forEach((o,i)=>{o.disabled=true;if(i===q.answer)o.classList.add('correct');else if(i===chosen)o.classList.add('incorrect');});const feedback=$('#dojo-feedback');feedback.hidden=false;feedback.textContent=(right?'✓ 정답입니다. ':'↳ 다시 생각해보세요. ')+q.explain;setText('dojo-points',`정답 ${score} / ${pos+1}`);$('#dojo-next').disabled=false;});
+$('#dojo-clear').addEventListener('click',()=>{if(!confirm('이 브라우저의 캔들 훈련 누적 풀이와 오답 기록을 삭제할까요?'))return;records={total:0,missed:[]};save(true);refreshHistory();});
+$('#dojo-options').addEventListener('click',e=>{const b=e.target.closest('button[data-dojo-answer]');if(!b||answered||sessionDone||!deck.length)return;answered=true;const q=deck[pos],chosen=+b.dataset.dojoAnswer,right=chosen===q.answer;score+=Number(right);try{records=readRecords();}catch{/* invalid original stays intact */}records.total++;const wrong=new Set(records.missed);right?wrong.delete(q.id):wrong.add(q.id);records.missed=[...wrong];save();refreshHistory();$('#dojo-options').querySelectorAll('button').forEach((o,i)=>{o.disabled=true;if(i===q.answer)o.classList.add('correct');else if(i===chosen)o.classList.add('incorrect');});const feedback=$('#dojo-feedback');feedback.hidden=false;feedback.textContent=(right?'✓ 정답입니다. ':'↳ 다시 생각해보세요. ')+q.explain;setText('dojo-points',`정답 ${score} / ${pos+1}`);$('#dojo-next').disabled=false;});
 $('#dojo-next').addEventListener('click',()=>{if(!answered)return;pos++;pos===deck.length?finish():show();});
 let raf=false;window.addEventListener('resize',()=>{if(raf)return;raf=true;requestAnimationFrame(()=>{raf=false;updateCovered();});});
 updateCovered();updateDistribution();updateFutures();updateLeverage();
