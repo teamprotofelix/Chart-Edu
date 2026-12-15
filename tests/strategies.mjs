@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {strategies,categories} from '../js/strategies/catalog.mjs';
-import {evaluate,evaluateDefinition,definitions,validateDefinition,validateRule,price,ind,num,cmp,group,rules} from '../js/strategies/rules.mjs';
+import {evaluate,evaluateDefinition,definitions,validateDefinition,validateRule,price,ind,num,cmp,group,rules,indicators,indicatorSpec,indicatorsForFrame} from '../js/strategies/rules.mjs';
 import {observatory as O} from '../js/observatory/core.mjs';
 assert.equal(strategies.length,50);assert.equal(categories.length,10);
 assert.equal(new Set(strategies.map(s=>s.id)).size,50);assert.equal(new Set(strategies.map(s=>s.slug)).size,50);
@@ -77,3 +77,55 @@ const before=storage.getItem(STRATEGY_KEY);assert.throws(()=>restore(storage,{..
 const {strategies:omit,...old}=backup;restore(storage,old,[1],[]);assert.equal(storage.getItem(STRATEGY_KEY),before);
 restore(storage,{...backup,strategies:fresh()},[1],[]);assert.equal(readState(storage).value.records.length,0);
 console.log('32 strategy phase definitions, 66 unique case presets, 17 numerical case pairs, session references and storage tests passed');
+
+/* Regression gate: editing, imports, all phases and runtime share the same contract. */
+const phases=['entry','exit','invalidation','risk'];
+const sessionIds=indicators.filter(id=>!indicatorSpec(id).frames.includes('D'));
+assert.equal(sessionIds.length,10);
+assert.equal(indicators.filter(id=>indicatorSpec(id).fixedPeriod!==null).length,15);
+const daily=O.aggregate(O.dailySeries(0,123,1),'D');
+const frameRule=id=>cmp('gt',price(),ind(id));
+for(const id of indicators){
+ const spec=indicatorSpec(id);
+ assert.ok(spec.description&&spec.frames.includes('15'));
+ assert.equal(indicatorsForFrame('D').includes(id),spec.frames.includes('D'));
+ assert.equal(validateRule(frameRule(id),'15'),true);
+ if(spec.fixedPeriod!==null){
+  assert.equal(ind(id).period,spec.fixedPeriod);
+  assert.throws(()=>validateRule(frameRule(id).left?cmp('gt',price(),ind(id,spec.fixedPeriod===20?40:20)):null),/고정 설정/);
+ }
+ if(!spec.frames.includes('D')){
+  assert.equal(evaluate(frameRule(id),daily,70,legacy).result,null,id+' daily runtime');
+  for(const phase of phases){
+   const def={schemaVersion:1,name:'unsupported '+id,frame:'D',entry:cmp('gt',price(),num(1)),[phase]:frameRule(id)};
+   assert.throws(()=>validateDefinition(def),/시간봉 미지원/,id+' '+phase);
+   assert.throws(()=>evaluateDefinition(def,daily,70,legacy),/시간봉 미지원/,id+' '+phase);
+  }
+ }else assert.equal(validateRule(frameRule(id),'D'),true);
+}
+for(const def of Object.values(definitions))for(const phase of phases)assert.equal(validateRule(def[phase],def.frame),true);
+assert.ok(O.indicator('VWAP',daily,20,legacy).every(x=>x===null));
+for(const tf of ['D','W','M'])assert.ok(O.indicator('VWAP',O.aggregate(O.synthetic(0,123,10),tf),20,legacy).every(x=>x===null));
+const intraday=O.aggregate(O.synthetic(0,123,5),'15');
+const vwap=frameRule('VWAP');
+const vwapFirst=evaluate(vwap,intraday,0,legacy);
+assert.equal(vwapFirst.details[0].right,(intraday[0].h+intraday[0].l+intraday[0].c)/3);
+const firstTwo=intraday.slice(0,2),sum=firstTwo.reduce((total,b)=>total+(b.h+b.l+b.c)/3*b.v,0),vol=firstTwo.reduce((total,b)=>total+b.v,0);
+assert.ok(Math.abs(evaluate(vwap,intraday,1,legacy).details[0].right-sum/vol)<1e-10);
+assert.equal(evaluate(vwap,intraday.slice(1),5,legacy).result,null,'missing opening bar');
+assert.equal(evaluate(vwap,[intraday[0],...intraday.slice(2)],5,legacy).result,null,'missing interior bar');
+assert.equal(evaluate(vwap,[{...intraday[0],v:null},...intraday.slice(1)],5,legacy).result,null,'missing volume');
+assert.equal(evaluate(vwap,[{...intraday[0],partial:true},...intraday.slice(1)],5,legacy).result,null,'partial bar');
+assert.equal(evaluate(vwap,intraday.slice(1),25,legacy).details[0].right,(intraday[26].h+intraday[26].l+intraday[26].c)/3,'next session reset');
+const macd=frameRule('MACD');
+assert.equal(evaluate(macd,intraday,70,legacy).details[0].right,legacy.macd(intraday.slice(0,71).map(b=>b.c)).line[70]);
+assert.throws(()=>validateDefinition({schemaVersion:1,name:'wrong MACD',entry:cmp('gt',price(),ind('MACD',5))}),/고정 설정/);
+const shortSma=evaluate(cmp('gt',price(),ind('SMA',5)),intraday,70,legacy).details[0].right;
+const longSma=evaluate(cmp('gt',price(),ind('SMA',50)),intraday,70,legacy).details[0].right;
+assert.ok(shortSma!==longSma);
+assert.throws(()=>evaluateDefinition({frame:'D',entry:frameRule('SMA')},intraday,70,legacy),/시간봉 불일치/);
+assert.throws(()=>evaluateDefinition({frame:'15',entry:frameRule('SMA')},daily,70,legacy),/시간봉 불일치/);
+const invalidImport={schemaVersion:1,name:'daily vwap',frame:'D',entry:vwap};
+assert.throws(()=>recordVersion(fresh(),'invalid-id',invalidImport),/시간봉 미지원/);
+assert.throws(()=>checkedState({...fresh(),records:[{id:'invalid-id',versions:[{version:1,definition:invalidImport}]}]}),/시간봉 미지원/);
+console.log('Indicator contract, fixed settings, timeframe and session-boundary regression checks passed');
