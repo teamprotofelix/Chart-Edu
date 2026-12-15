@@ -48,8 +48,8 @@ with sync_playwright() as p:
             root.get_by_role('button',name='새 전략',exact=True).click()
             right=root.locator('fieldset').filter(has=root.get_by_text('오른쪽',exact=True))
             right.get_by_role('combobox',name='지표',exact=True).select_option('MACD')
-            assert not right.get_by_role('spinbutton',name='오른쪽 기간',exact=True,include_hidden=True).is_visible()
-            assert right.get_by_role('spinbutton',name='오른쪽 기간',exact=True,include_hidden=True).is_disabled()
+            assert not right.locator('[aria-label="오른쪽 기간"]').is_visible()
+            assert right.locator('[aria-label="오른쪽 기간"]').is_disabled()
             assert right.get_by_text('고정 EMA 12/26',exact=False).count()==1
             right.get_by_role('combobox',name='지표',exact=True).select_option('SMA')
             assert right.get_by_role('spinbutton',name='오른쪽 기간',exact=True).is_enabled()
