@@ -63,12 +63,15 @@ const groups=[
 ['covered','커버드콜','Covered Call','주식 보유와 콜 매도의 만기 손익 결합','횡보 또는 제한적 상승에서 프리미엄 기여','급등 시 상승 제한·급락 시 주식 손실','만기 또는 옵션 포지션 변경','',null,null,'options'],
 ['protective','보호적 풋','Protective Put','주식 보유와 풋 매수의 만기 손익 결합','급락 시 풋의 하방 보호','횡보·상승에서 보험료 비용 누적','만기 또는 헤지 목적 변경','',null,null,'options']
 ]];
+const lessonMap={"ma-cross":[18,20,134],"ma-stack":[18,133,135],"donchian":[92,137,138],"supertrend":[30,127,136],"ichimoku":[74,7,21],"range":[86,141,69],"period-high":[14,140,69],"volatility":[132,142,35],"volume-break":[5,70,83],"orb":[35,96,100],"ma-pull":[18,97,145],"channel-pull":[17,90,145],"retest":[87,143,145],"fib":[15,144,145],"higher-low":[15,17,97],"rsi":[22,98,146],"bollinger":[29,98,147],"deviation":[18,98,148],"vwap-mean":[32,72,98],"range-mean":[86,98,123],"double":[99,149,15],"head-shoulders":[150,151,15],"divergence":[25,129,23],"structure":[15,17,90],"candle":[12,67,68],"gap-follow":[35,100,132],"gap-fill":[35,100,132],"vwap-reclaim":[32,72,100],"relative-volume":[5,70,100],"intraday-turn":[15,21,100],"relative-strength":[139,152,173],"near-high":[140,152,139],"contraction":[130,29,152],"earnings":[102,110,152],"multi-frame":[3,21,88],"value":[103,164,165],"growth":[102,162,163],"garp":[103,163,165],"quality":[105,157,159],"dividend":[46,48,105],"index":[44,112,113],"dca":[85,153,118],"rebalance":[118,167,180],"dual":[139,167,180],"risk-parity":[167,172,180],"factor":[174,175,109],"pairs":[76,175,180],"stat-mean":[98,175,176],"covered":[55,56,58],"protective":[55,64,75]};
+const allocationSource={title:'Investor.gov: Asset Allocation and Diversification',url:'https://www.investor.gov/introduction-investing/getting-started/asset-allocation'};
+const optionSources={covered:{title:'Options Industry Council: Covered Call',url:'https://www.optionseducation.org/strategies/all-strategies/covered-call-buy-write'},protective:{title:'Options Industry Council: Protective Put',url:'https://www.optionseducation.org/strategies/all-strategies/protective-put-married-put'}};
 export const strategies=groups.flatMap((group,g)=>group.map(([slug,ko,en,principle,normal,failure,invalidation,indicator,good,bad,extra],i)=>({
  schemaVersion:1,id:categories[g][0]+'.'+slug,slug,title:{ko,en},category:categories[g][0],difficulty:g<2?'intermediate':'advanced',
  principle,normal,failure,invalidation,indicator:indicator||null,good,bad,
  requiredData:extra?(g===6?['ohlcv',...extra.split(',')]:extra.split(',')):['ohlcv'],
  horizon:g===5||slug==='orb'||slug==='vwap-mean'||slug==='volatility'?'intraday':g>=7?'position':'swing',evidenceStatus:'educational',backtest:false,
- chartPreview:good!==null,lessonIds:g>=7?[67,79,80]:[14,17,20,29],
+ chartPreview:good!==null,lessonIds:lessonMap[slug],sources:g===8?[allocationSource]:optionSources[slug]?[optionSources[slug]]:[],
  risk:'거래 비용과 슬리피지, 데이터 품질 및 가정 변화에 따라 결과가 달라질 수 있습니다.'
 })));
 export const byId=id=>strategies.find(s=>s.id===id);
