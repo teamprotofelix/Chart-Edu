@@ -2,21 +2,47 @@ import {observatory as O} from '../observatory/core.mjs';
 import {metricIds,metricSeries} from './metrics.mjs';
 const finite=Number.isFinite;
 export const indicators=['SMA','EMA','RSI','MACD','ADX','ATR','ATR%','Supertrend','BB upper','BB lower','BB width','VWAP','Volume MA','Donchian high','Donchian low','ROC','Momentum',...metricIds];
+// Single compatibility contract for editing, importing and evaluating.
+// Fixed period values retain the existing serialized schema; the displayed formula is authoritative.
+const fixedSettings=Object.freeze({
+ 'MACD':[20,'고정 EMA 12/26 · 시그널 9 (MACD선)'],
+ 'VWAP':[20,'정규장 시작부터 누적 · 기간 없음'],
+ 'Tenkan':[40,'고정 9봉 전환선'],
+ 'Kijun':[40,'고정 26봉 기준선'],
+ 'Cloud A':[40,'고정 9/26봉 · 26봉 이동'],
+ 'Cloud B':[40,'고정 52봉 · 26봉 이동'],
+ 'Bull engulfing':[40,'고정 4봉 확인 패턴'],
+ 'Session gap %':[40,'전 정규장 종가 대비 당일 시가'],
+ 'Session open':[40,'당일 정규장 시가'],
+ 'Previous close':[40,'직전 완전한 정규장 종가'],
+ 'Volatility trigger':[40,'당일 시가 + 전일 범위 × 0.5'],
+ 'Opening high':[40,'고정 첫 30분 고가'],
+ 'Opening low':[40,'고정 첫 30분 저가'],
+ 'Relative slot volume':[40,'고정 과거 3세션 동일 시간대 평균'],
+ 'Minutes into session':[40,'정규장 시작 후 경과 분']
+});
+const sessionOnly=new Set(['VWAP','Session gap %','Session open','Previous close','Volatility trigger','Opening high','Opening low','Relative slot volume','Minutes into session','Intraday turn']);
+export function indicatorSpec(id){
+ if(!indicators.includes(id))throw Error('지원하지 않는 지표');
+ const fixed=Object.hasOwn(fixedSettings,id)?fixedSettings[id]:null;
+ return {id,frames:sessionOnly.has(id)?['15']:['15','D'],fixedPeriod:fixed?.[0]??null,description:fixed?.[1]??(id==='Bull divergence'?'탐색 기간 · RSI 자체는 고정 14봉':id==='Intraday turn'?'당일 확정 스윙 탐색 기간':'계산 또는 탐색 기간 (봉)')};
+}
+export const indicatorsForFrame=frame=>indicators.filter(id=>indicatorSpec(id).frames.includes(frame));
 export const operators=['gt','lt','eq','crossAbove','crossBelow','between'];
 const scalar=(kind,value)=>({kind,value});
 export const price=(field='c',lag=0)=>({kind:'bar',field,lag});
-export const ind=(id,period=20,lag=0)=>({kind:'indicator',id,period,lag});
+export const ind=(id,period,lag=0)=>({kind:'indicator',id,period:period??(Object.hasOwn(fixedSettings,id)?fixedSettings[id][0]:20),lag});
 export const num=value=>scalar('number',value);
 export const cmp=(op,left,right,upper)=>({op,left,right,...(upper?{upper}:{})});
 export const group=(op,...children)=>({op,children});
-export function validateRule(root){
+export function validateRule(root,frame){
  let count=0;const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
  function operand(x){if(!obj(x))throw Error('잘못된 피연산자');
   const allowed=x.kind==='number'?['kind','value']:x.kind==='bar'?['kind','field','lag']:['kind','id','period','lag'];if(Object.keys(x).some(k=>!allowed.includes(k)))throw Error('알 수 없는 피연산자 필드');
   if(x.kind==='number'&&finite(x.value)&&Math.abs(x.value)<=1e9)return;
   if(!Number.isInteger(x.lag)||x.lag<0||x.lag>200)throw Error('시차 0–200');
   if(x.kind==='bar'&&['o','h','l','c','v'].includes(x.field))return;
-  if(x.kind==='indicator'&&indicators.includes(x.id)&&Number.isInteger(x.period)&&x.period>=2&&x.period<=200)return;
+  if(x.kind==='indicator'&&indicators.includes(x.id)&&Number.isInteger(x.period)&&x.period>=2&&x.period<=200){const spec=indicatorSpec(x.id);if(frame!==undefined&&!spec.frames.includes(frame))throw Error(x.id+' · '+frame+' 시간봉 미지원 (15분봉 전용)');if(spec.fixedPeriod!==null&&x.period!==spec.fixedPeriod)throw Error(x.id+' · 고정 설정: '+spec.description+' (저장 형식 기간 '+spec.fixedPeriod+')');return;}
   throw Error('지원하지 않는 피연산자');
  }
  function walk(n,d){if(++count>64||d>8||!obj(n))throw Error('조건 깊이·개수 제한');
@@ -26,6 +52,8 @@ export function validateRule(root){
  }
  walk(root,0);return true;
 }
+// Session values require confirmed 15-minute bars contiguous from the session open.
+function completeSessionPrefix(bars,j){const b=bars[j],day=86400000,span=900000;if(!b||b.resolution==='D'||!Number.isSafeInteger(b.t)||b.end-b.t!==span)return false;const slot=(b.t%day)/span;if(!Number.isInteger(slot)||slot<0||slot>=26||j<slot)return false;for(let k=0;k<=slot;k++){const x=bars[j-slot+k];if(!x||x.partial||x.resolution==='D'||x.t!==b.t-(slot-k)*span||x.end-x.t!==span||!['o','h','l','c'].every(field=>finite(x[field])))return false;}return true;}
 export function evaluate(root,bars,index,legacy){
  validateRule(root);if(!Array.isArray(bars)||!Number.isInteger(index)||index<0||index>=bars.length)throw Error('평가 시점 오류');
  const prefix=bars.slice(0,index+1);const cache=new Map();
@@ -33,6 +61,7 @@ export function evaluate(root,bars,index,legacy){
  function val(x,i){if(i<0||prefix[i]?.partial)return null;if(x.kind==='number')return x.value;let j=i-x.lag;if(j<0||prefix[j]?.partial)return null;
   if(x.kind==='bar')return finite(prefix[j]?.[x.field])?prefix[j][x.field]:null;
   if(prefix.slice(0,j+1).some(b=>b.partial))return null;
+  if(sessionOnly.has(x.id)&&!completeSessionPrefix(prefix,j))return null;
   const key=x.id+':'+x.period;if(!cache.has(key))cache.set(key,metricIds.includes(x.id)?metricSeries(x.id,prefix,x.period,legacy):O.indicator(x.id,prefix,x.period,legacy));
   const v=cache.get(key)[j];return finite(v)?v:null;
  }
@@ -97,13 +126,16 @@ export const definitions={
 };
 export const rules=Object.fromEntries(Object.entries(definitions).map(([id,d])=>[id,d.entry]));
 export function evaluateDefinition(def,bars,index,legacy){
- const result={};for(const phase of ['entry','exit','invalidation','risk'])result[phase]=def[phase]?evaluate(def[phase],bars,index,legacy):null;
+ const frame=def.frame??'15';if(!['15','D'].includes(frame))throw Error('지원하지 않는 시간봉');
+ const bar=bars?.[index],expected=frame==='D'?390*60000:15*60000;if(bar&&((bar.end!==undefined&&bar.end-bar.t!==expected)||(frame==='15'&&bar.resolution==='D')))throw Error('전략과 데이터 시간봉 불일치');
+ const result={};for(const phase of ['entry','exit','invalidation','risk']){if(def[phase])validateRule(def[phase],frame);result[phase]=def[phase]?evaluate(def[phase],bars,index,legacy):null;}
  const entry=result.entry?.result,risk=result.risk?.result,invalid=result.invalidation?.result;
  return {...result,eligibility:entry===false||risk===true||invalid===true?false:entry===true&&risk===false&&invalid===false?true:null};
 }
 export function validateDefinition(d){
  if(!d||d.schemaVersion!==1||typeof d.name!=='string'||!d.name.trim()||d.name.length>120)throw Error('전략 이름·버전 오류');
- const out={schemaVersion:1,name:d.name.trim(),evidenceStatus:'educational'};
- for(const phase of ['entry','exit','invalidation','risk']){if(phase==='entry'||d[phase]!=null){validateRule(d[phase]);out[phase]=JSON.parse(JSON.stringify(d[phase]));}else out[phase]=null;}
- if(d.frame!==undefined&&!['15','D'].includes(d.frame))throw Error('지원하지 않는 시간봉');if(d.side!==undefined&&!['long','short'].includes(d.side))throw Error('지원하지 않는 방향');out.frame=d.frame??'15';out.side=d.side??'long';return out;
+ if(d.frame!==undefined&&!['15','D'].includes(d.frame))throw Error('지원하지 않는 시간봉');if(d.side!==undefined&&!['long','short'].includes(d.side))throw Error('지원하지 않는 방향');
+ const out={schemaVersion:1,name:d.name.trim(),evidenceStatus:'educational',frame:d.frame??'15',side:d.side??'long'};
+ for(const phase of ['entry','exit','invalidation','risk']){if(phase==='entry'||d[phase]!=null){validateRule(d[phase],out.frame);out[phase]=JSON.parse(JSON.stringify(d[phase]));}else out[phase]=null;}
+ return out;
 }
