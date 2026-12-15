@@ -14,3 +14,5 @@ jobs:
       - run: node tests/smoke.cjs
       - run: node tests/academy.cjs
       - run: node tests/foundation.mjs
+      - run: node tests/release.mjs
+      - run: node tests/pwa.cjs

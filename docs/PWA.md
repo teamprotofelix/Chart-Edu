@@ -1,0 +1,2 @@
+# PWA
+Manifest paths are relative to deployment root. Service worker precaches the app shell and four original WebP assets; old active clients keep their version until closed. Increment CACHE version on every app shell release. Only same-origin allowlisted assets are intercepted. Browser installation and offline/update tests are required before production.

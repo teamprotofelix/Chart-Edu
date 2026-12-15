@@ -1,0 +1,2 @@
+# Modules
+Add room metadata and lesson IDs to the registry; use existing section IDs or add a room section. Keep financial math in existing engine files. Register future feature modules without duplicating source content.

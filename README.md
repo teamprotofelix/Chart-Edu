@@ -251,6 +251,6 @@ The four WebP images are conceptual artwork, not actual price charts. External e
 <p align="center"><a href="https://chart-edu.moip.ai.kr/">Start learning</a></p>
 
 
-## Academy Foundation (development draft)
+## Academy Foundation (v2.2.0 development)
 
-The additive eight-room foundation is in development; the released version remains v2.1. See [verification status](docs/TEST_REPORT_V2.2.0.md) for local commands and outstanding scope.
+Eight education rooms, direct lesson routes, light/dark/system theme, local learning record backup/restore, and PWA shell. The existing release remains v2.1 until approved. Run `node tests/smoke.cjs`, `node tests/academy.cjs`, `node tests/foundation.mjs`, `node tests/release.mjs`, `node tests/pwa.cjs` from the repository root. See [verification status](docs/TEST_REPORT_V2.2.0.md) before merging.

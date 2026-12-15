@@ -1,0 +1,2 @@
+# Content schema
+foundation.mjs exports the legacy lesson adapter, content type field registry, legacy and question-bank validators and OHLCV validation. Existing lesson IDs, slugs and source files remain canonical. Future content type fields are interface seeds, not fully implemented schemas. Question IDs remain C001–C075.
