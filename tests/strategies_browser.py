@@ -46,7 +46,7 @@ with sync_playwright() as p:
         if width in (390,1024):
             # New strategy: confirm fixed-setting UI and actual serialized value.
             root.get_by_role('button',name='새 전략',exact=True).click()
-            right=root.locator('fieldset').filter(has=root.get_by_text('오른쪽',exact=True))
+            right=root.get_by_role('group',name='오른쪽',exact=True)
             right.get_by_role('combobox',name='지표',exact=True).select_option('MACD')
             assert not right.locator('[aria-label="오른쪽 기간"]').is_visible()
             assert right.locator('[aria-label="오른쪽 기간"]').is_disabled()
@@ -60,7 +60,7 @@ with sync_playwright() as p:
             root.locator('.strategy-hero [role=status]').filter(has_text='시간봉 미지원').wait_for()
             root.get_by_role('button',name='새 전략',exact=True).click()
             root.get_by_role('combobox',name='시간봉',exact=True).select_option('D')
-            right=root.locator('fieldset').filter(has=root.get_by_text('오른쪽',exact=True))
+            right=root.get_by_role('group',name='오른쪽',exact=True)
             assert right.get_by_role('combobox',name='지표',exact=True).locator('option[value="VWAP"]').count()==0
             assert right.get_by_role('combobox',name='지표',exact=True).locator('option[value="Opening high"]').count()==0
             assert right.get_by_role('combobox',name='지표',exact=True).locator('option[value="MACD"]').count()==1
