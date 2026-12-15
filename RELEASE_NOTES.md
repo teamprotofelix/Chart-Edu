@@ -55,3 +55,5 @@
 - Local progress and validated backup/restore, reset, recent learning.
 - Installable PWA shell, offline cache, relative paths.
 - Manual CI and local checks. See verification report for unresolved runtime checks.
+
+Observatory draft 2: adds drawing tools with data coordinates and JSON export/import; browser acceptance pending.

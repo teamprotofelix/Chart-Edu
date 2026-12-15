@@ -1,13 +1,16 @@
 
 import {observatory as O} from './core.mjs';
+import {createDrawingController} from './drawings.mjs';
 const root=document.querySelector('#observatory');
 const $=id=>root.querySelector('#obs-'+id);
 const options=(el,values)=>values.forEach((v,i)=>{const o=document.createElement('option');o.value=Array.isArray(v)?v[0]:v;o.textContent=Array.isArray(v)?v[1]:v;el.append(o);});
 options($('scenario'),O.scenarios.map((x,i)=>[i,x]));options($('frame'),O.frames);options($('type'),['Candlestick','Line','OHLC','Area','Heikin-Ashi','Renko']);options($('indicator'),O.indicators);$('frame').value='15';
 let rows=O.synthetic(),source='합성 데이터 · 가상 평일 정규장',offset=0,span=100,drag=null,pointers=new Map(),pinch=null;
 const canv=$('canvas'),ctx=canv.getContext('2d');
+const drawings=createDrawingController(root,canv,render);
 function render(){
  try{
+ drawings.reset(rows);
  const tf=$('frame').value,type=$('type').value,id=$('indicator').value,n=Number($('period').value),raw=O.aggregate(rows,tf),data=O.transform(raw,type,1),last= Math.max(0,data.length-offset),first=Math.max(0,last-span),b=data.slice(first,last);
  const info=$('source');info.textContent=source+' · '+raw.length+' 집계 봉 · '+raw.filter(x=>x.partial).length+' 미완성/결손 후보 · '+(type==='Renko'?'종가 기준 1단위 벽돌, 1벽돌 반전 가정; 봉 내부 경로·거래량 미복원':type==='Heikin-Ashi'?'변환 가격 (실제 체결가 아님)':'원본 집계 가격');
  const width=Math.max(260,canv.clientWidth),height=410,dpr=Math.min(2,devicePixelRatio||1);canv.width=width*dpr;canv.height=height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -19,6 +22,7 @@ function render(){
  for(let i=0;i<=4;i++)ctx.fillText((hi-(hi-lo)*i/4).toFixed(2),4,24+i*55);
  if(type==='Line'||type==='Area'){ctx.beginPath();b.forEach((x,i)=>i?ctx.lineTo(X(i),Y(x.c)):ctx.moveTo(X(i),Y(x.c)));ctx.strokeStyle='#c78b25';ctx.lineWidth=2;ctx.stroke();if(type==='Area'){ctx.lineTo(X(b.length-1),240);ctx.lineTo(X(0),240);ctx.closePath();ctx.fillStyle='#c78b2540';ctx.fill();}}
  else b.forEach((x,i)=>{const up=x.c>=x.o,xx=X(i);ctx.strokeStyle=ctx.fillStyle=up?'#dc4141':'#387dd7';ctx.lineWidth=1;ctx.setLineDash(x.partial?[2,2]:[]);ctx.beginPath();ctx.moveTo(xx,Y(x.h));ctx.lineTo(xx,Y(x.l));ctx.stroke();if(type==='OHLC'){ctx.beginPath();ctx.moveTo(xx-step*.3,Y(x.o));ctx.lineTo(xx,Y(x.o));ctx.moveTo(xx,Y(x.c));ctx.lineTo(xx+step*.3,Y(x.c));ctx.stroke();}else ctx.fillRect(xx-step*.31,Math.min(Y(x.o),Y(x.c)),Math.max(1,step*.62),Math.max(1,Math.abs(Y(x.o)-Y(x.c))));ctx.setLineDash([]);});
+ drawings.paint(ctx,{b,left,right,step,Y,hi,lo,disabled:type==='Renko'});
  const maxV=Math.max(1,...b.map(x=>x.v??0));b.forEach((x,i)=>{if(x.v!==null){ctx.fillStyle='#7895b4';ctx.fillRect(X(i)-step*.3,300-48*x.v/maxV,step*.6,48*x.v/maxV);}});
  ctx.fillStyle=fg;ctx.fillText('거래량',4,270);
  const unavailable=id==='VWAP'&&['D','W','M'].includes(tf); const values=unavailable?raw.map(()=>null):O.indicator(id,raw,n,window.ATLAS_MATH);
@@ -35,7 +39,7 @@ for(const name of ['frame','type','indicator','period'])$(name).addEventListener
 $('older').addEventListener('click',()=>{offset=Math.min(Math.max(0,O.transform(O.aggregate(rows,$('frame').value),$('type').value).length-1),offset+Math.floor(span/2));render();});
 $('newer').addEventListener('click',()=>{offset=Math.max(0,offset-Math.floor(span/2));render();});
 $('zoom-in').addEventListener('click',()=>{span=Math.max(10,Math.floor(span*.75));render();});$('zoom-out').addEventListener('click',()=>{span=Math.min(500,Math.ceil(span*1.3));render();});$('reset').addEventListener('click',reset);
-canv.addEventListener('pointerdown',e=>{canv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e.clientX);if(pointers.size===1)drag={x:e.clientX,offset};if(pointers.size===2){let v=[...pointers.values()];pinch={d:Math.max(1,Math.abs(v[0]-v[1])),span};}});
+canv.addEventListener('pointerdown',e=>{if(drawings.handle(e))return;canv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e.clientX);if(pointers.size===1)drag={x:e.clientX,offset};if(pointers.size===2){let v=[...pointers.values()];pinch={d:Math.max(1,Math.abs(v[0]-v[1])),span};}});
 canv.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,e.clientX);if(pointers.size===2&&pinch){let v=[...pointers.values()];span=Math.min(500,Math.max(10,Math.round(pinch.span*pinch.d/Math.max(1,Math.abs(v[0]-v[1])))));render();}else if(drag&&!pinch){offset=Math.min(Math.max(0,O.transform(O.aggregate(rows,$('frame').value),$('type').value).length-1),Math.max(0,drag.offset+Math.round((e.clientX-drag.x)*span/canv.clientWidth)));render();}});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])canv.addEventListener(name,e=>{pointers.delete(e.pointerId);if(!pointers.size){drag=null;pinch=null;}});
 $('file').addEventListener('change',async()=>{try{const f=$('file').files[0];if(!f)return;if(f.size>16*1024*1024)throw Error('16MB 제한');if(!/\.(csv|json)$/i.test(f.name))throw Error('CSV 또는 JSON 필요');const parsed=O.parse(await f.text(),/\.json$/i.test(f.name)?'json':'csv');O.aggregate(parsed,'1');rows=parsed;source='사용자 파일 · '+f.name+' · 출처/수정주가 미확인';reset();}catch(e){$('status').textContent=e.message;}finally{$('file').value='';}});

@@ -11,3 +11,5 @@ Pending: independent indicator references, full browser and PWA verification, 12
 Verification: 36 data/transform smoke assertions in JS tool runtime; Node test authored but not run here. Full clone blocked by DNS. CI status pending.
 
 Missing volume: cumulative OBV/AD reset after gaps, CMF requires complete rolling input, session VWAP is unavailable from first missing volume until next session. No future missing-volume state invalidates earlier outputs. Commentary is limited to the displayed end time. Long-term session VWAP is disabled in the studio. CI includes the new Node test.
+
+Draft 2: 15 chart drawing types, point editing, select/lock/hide/clone/delete, undo/redo, SHA-256-bound JSON import/export. No persistent workspace or automatic restore. Time coordinate placement uses nearest visible bar; Renko is disabled. Browser interaction and rendering not verified. Drawing tool target implemented but not acceptance-tested.
