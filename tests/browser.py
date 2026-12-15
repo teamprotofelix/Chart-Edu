@@ -30,7 +30,19 @@ with sync_playwright() as p:
     first_lab.locator("input").nth(2).fill("2")
     first_lab.locator("input").nth(3).fill("0")
     expect(first_lab.locator(".expanded-output")).to_contain_text("1,210,000")
+    first_lab.locator("input").nth(1).fill("-60")
+    expect(first_lab.locator(".expanded-output")).to_contain_text("160,000")
+    expect(first_lab.locator(".expanded-output")).to_contain_text("모형 적용 범위 초과")
+    expect(first_lab.locator(".expanded-output")).to_contain_text("단리 산술 결과가 음수")
     first_lab.locator("button").click()
+    page.locator("#glossary-category").select_option("1")
+    page.locator("#glossary-favorites-only").check()
+    page.locator("#expanded-search-input").fill("PER")
+    page.locator("#expanded-search-results").get_by_role("link", name="PER · Price Earnings Ratio", exact=True).click()
+    expect(page.locator("#glossary-category")).to_have_value("0")
+    expect(page.locator("#glossary-favorites-only")).not_to_be_checked()
+    expect(page.locator("#glossary-grid [data-term-favorite=\"PER\"]")).to_be_visible()
+    page.locator("#expanded-search-input").fill("")
     assert page.evaluate("window.ATLAS_DATA.glossary.length")==200
     page.locator(".expanded-course button").first.click()
     expect(page.locator(".expanded-assessment").first.locator(".quiz-option")).to_have_count(4)
@@ -43,6 +55,18 @@ with sync_playwright() as p:
         page.goto(base+"#/lesson/"+str(lesson))
         expect(page.locator("#lesson-dialog")).to_be_visible()
         assert page.evaluate("document.querySelector('#dialog-series').textContent").find("LESSON "+str(lesson).zfill(2))>=0
+        page.locator("#dialog-close").click()
+    page.goto(base+"#/lesson/134")
+    expect(page.locator("#lesson-article [data-series=\"SMA2\"]")).to_have_count(2)
+    expect(page.locator("#lesson-article [data-series=\"SMA4\"]")).to_have_count(2)
+    assert page.locator("#lesson-article .expanded-cross-marker").count()>=3
+    page.locator("#dialog-close").click()
+    page.goto(base+"#/lesson/147")
+    expect(page.locator("#lesson-article [data-series=\"하단 −2σ\"]")).to_have_count(2)
+    page.locator("#dialog-close").click()
+    for lid in (120,121,122,124):
+        page.goto(base+"#/lesson/"+str(lid))
+        assert page.locator("#lesson-article [data-candle]").count()>=4
         page.locator("#dialog-close").click()
     page.goto(base+"#/lesson/81")
     expect(page.locator("#lesson-dialog")).to_be_visible()

@@ -6,3 +6,5 @@ Legacy arrays remain canonical. `course` (1–6) is independent of `level`. `vis
 
 
 `learningPaths` list recommended lesson IDs; `prerequisiteIds` are optional, acyclic recommendations. `glossaryMeta` is derived from a classified term mapping and matching lesson titles/English names. Optional `visual.table` contains headers and equal-length rows. Extended learning state is separate from content.
+
+`visual.overlayInput` contains synthetic prices and calculation kind; `overlay` is derived with labeled series and optional crossover observation markers. `visual.candles` contains explicit OHLC tuples. Null indicator values represent warm-up. Concept tables may substitute for price charts where price data would misrepresent the topic.

@@ -32,13 +32,14 @@ for(const [kind,title,fields,labels,note] of experiments){
  const reset=el("button","초기값 복원","btn btn-outline");reset.type="button";form.append(reset);
  function update(){out.replaceChildren();try{const r=calculate(kind,inputs.map(x=>x.value.trim()===""?NaN:Number(x.value)));
  if(kind==="ma"){const table=el("table"),head=el("thead"),tr=el("tr");for(const name of ["봉","종가","단기 SMA","장기 SMA"]){const th=el("th",name);th.scope="col";tr.append(th);}head.append(tr);table.append(head);const body=el("tbody");r.prices.forEach((price,i)=>{const row=el("tr");for(const v of [i+1,price,r.short[i],r.long[i]])row.append(el("td",v===null?"—":number(v)));body.append(row);});table.append(body);out.append(table);}
- else{const list=el("dl");labels.forEach((label,i)=>list.append(el("dt",label),el("dd",number(r[i]))));out.append(list);}}
+ else{const list=el("dl");labels.forEach((label,i)=>list.append(el("dt",label),el("dd",kind==="compound"&&i===1&&r[i]===null?"모형 적용 범위 초과":number(r[i]))));out.append(list);if(kind==="compound"&&r[1]===null)out.append(el("p","단리 산술 결과가 음수입니다. 무차입 잔액 모형에서 유효한 비교가 아니며, 실제 부채나 추가 손실을 뜻하지 않습니다.","foundation-warning"));}}
  catch(e){out.append(el("p",e.message,"foundation-warning"));}}
  form.addEventListener("submit",e=>e.preventDefault());form.addEventListener("input",update);reset.addEventListener("click",()=>{inputs.forEach((input,i)=>input.value=String(fields[i][1]));update();});update();labs.append(card);
 }
 
 // Local integrated search. Reuse the canonical registry; render only the first 15 matches in each group.
 const search=document.getElementById("expanded-search-input"),results=document.getElementById("expanded-search-results");
+function openGlossary(term){const field=document.getElementById("glossary-search");document.getElementById("glossary-category").value="0";document.getElementById("glossary-favorites-only").checked=false;field.value=term;field.dispatchEvent(new Event("input"));}
 function normalize(s){return String(s).normalize("NFKC").toLocaleLowerCase("ko-KR").replace(/\s+/g,"");}
 const initialLetters="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 function initials(s){return Array.from(String(s)).map(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?initialLetters[Math.floor(n/588)]:c;}).join("");}
@@ -50,7 +51,7 @@ for(const item of searchItems){item.key=normalize(item.keys);item.initial=initia
 function searchNow(){results.replaceChildren();const raw=search.value.trim(),q=normalize(raw);if(!q){results.append(el("p","제목, 본문, 영어 명칭, 약어 또는 한글 초성을 입력하세요."));return;}
  const isInitial=/^[ㄱ-ㅎ]+$/.test(raw.replace(/\s/g,""));
  const hits=searchItems.filter(x=>x.key.includes(q)||(isInitial&&x.initial.replace(/\s/g,"").includes(raw.replace(/\s/g,""))));if(!hits.length){results.append(el("p","검색 결과가 없습니다. 다른 용어 또는 약어를 입력해 보세요."));return;}
- for(const group of ["레슨","용어","과정"]){const matches=hits.filter(x=>x.group===group);if(!matches.length)continue;results.append(el("h4",group+" · "+matches.length+"건 (최대 15개 표시)"));const list=el("ul");for(const x of matches.slice(0,15)){const li=el("li"),a=el("a",x.label);if(x.href)a.href=x.href;else if(x.term){a.href="#glossary";a.addEventListener("click",()=>{const field=document.getElementById("glossary-search");field.value=x.term;field.dispatchEvent(new Event("input"));});}else{a.href="#expanded-courses";a.addEventListener("click",()=>{const card=host.children[x.course-1];card.querySelector("details").open=true;card.scrollIntoView({block:"center"});});}li.append(a);list.append(li);}results.append(list);}
+ for(const group of ["레슨","용어","과정"]){const matches=hits.filter(x=>x.group===group).sort((a,b)=>Number(normalize(b.term||b.label)===q)-Number(normalize(a.term||a.label)===q));if(!matches.length)continue;results.append(el("h4",group+" · "+matches.length+"건 (최대 15개 표시)"));const list=el("ul");for(const x of matches.slice(0,15)){const li=el("li"),a=el("a",x.label);if(x.href)a.href=x.href;else if(x.term){a.href="#glossary";a.addEventListener("click",()=>{openGlossary(x.term);});}else{a.href="#expanded-courses";a.addEventListener("click",()=>{const card=host.children[x.course-1];card.querySelector("details").open=true;card.scrollIntoView({block:"center"});});}li.append(a);list.append(li);}results.append(list);}
 }
 search.addEventListener("input",searchNow);searchNow();
 
@@ -60,9 +61,9 @@ for(const c of data.courses){const option=el("option",c.title);option.value=Stri
 const glossarySearch=document.getElementById("glossary-search"),recentHost=document.getElementById("glossary-recent");
 const dashboard=document.getElementById("foundation-dashboard"),extra=el("section",undefined,"foundation-room");extra.append(el("h3","즐겨찾기 및 과정 평가"));const favoriteList=el("div"),historyList=el("div");extra.append(favoriteList,historyList);dashboard.append(extra);
 function showExpanded(){const state=safeState();recentHost.replaceChildren();favoriteList.replaceChildren();historyList.replaceChildren();if(!state){favoriteList.append(el("p","확장 학습 기록을 읽을 수 없습니다. 원본을 변경하지 않았습니다."));return;}
- for(const q of state.recentSearches){const b=el("button",q);b.type="button";b.addEventListener("click",()=>{glossarySearch.value=q;glossarySearch.dispatchEvent(new Event("input"));});recentHost.append(b);}
+ for(const q of state.recentSearches){const b=el("button",q);b.type="button";b.addEventListener("click",()=>{openGlossary(q);});recentHost.append(b);}
  const ul=el("ul");favoriteList.append(el("h4","즐겨찾는 레슨 · "+state.lessonFavorites.length));for(const id of state.lessonFavorites){const l=data.lessons.find(x=>x.id===id);if(l){const li=el("li");li.append(link(l));ul.append(li);}}favoriteList.append(ul);
- const terms=el("ul");favoriteList.append(el("h4","즐겨찾는 용어 · "+state.termFavorites.length));for(const t of state.termFavorites){if(!data.glossary.some(x=>x[0]===t))continue;const a=el("a",t),li=el("li");a.href="#glossary";a.addEventListener("click",()=>{glossarySearch.value=t;glossarySearch.dispatchEvent(new Event("input"));});li.append(a);terms.append(li);}favoriteList.append(terms);
+ const terms=el("ul");favoriteList.append(el("h4","즐겨찾는 용어 · "+state.termFavorites.length));for(const t of state.termFavorites){if(!data.glossary.some(x=>x[0]===t))continue;const a=el("a",t),li=el("li");a.href="#glossary";a.addEventListener("click",()=>{openGlossary(t);});li.append(a);terms.append(li);}favoriteList.append(terms);
  historyList.append(el("h4","최근 과정 평가 (최대 10회 표시)"));for(const r of state.assessments.slice(-10).reverse()){const item=el("article");item.append(el("p","LEVEL "+r.course+" · "+r.score+" / "+r.total+" · "+new Date(r.at).toLocaleString("ko-KR")));if(r.missed.length){const list=el("ul");for(const id of r.missed){const l=data.lessons.find(x=>x.id===id);if(l){const li=el("li");li.append(link(l));list.append(li);}}item.append(list);}historyList.append(item);}
  document.querySelectorAll("[data-lesson-favorite]").forEach(b=>{const active=state.lessonFavorites.includes(Number(b.dataset.lessonFavorite));b.setAttribute("aria-pressed",String(active));b.textContent=active?"★ 즐겨찾기 해제":"☆ 즐겨찾기";});
 }

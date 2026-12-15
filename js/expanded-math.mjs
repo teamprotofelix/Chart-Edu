@@ -2,7 +2,7 @@
 export function calculate(kind, a) {
  if(!Array.isArray(a)||a.some(x=>!Number.isFinite(x)))throw Error("유한한 숫자를 입력하세요.");
  const require=(ok,msg)=>{if(!ok)throw Error(msg);};const [p,q,r,s,t]=a;
- if(kind==="compound"){require(p>=0&&q>=-100&&Number.isInteger(r)&&r>=0&&r<=100&&s>=0,"원금·연말 납입액은 0 이상, 기간은 0~100년 정수, 수익률은 −100% 이상입니다.");let value=p;for(let i=0;i<r;i++)value=value*(1+q/100)+s;const simple=p*(1+r*q/100)+s*(r+q/100*r*(r-1)/2);return [value,simple,p+s*r];}
+ if(kind==="compound"){require(p>=0&&q>=-100&&Number.isInteger(r)&&r>=0&&r<=100&&s>=0,"원금·연말 납입액은 0 이상, 기간은 0~100년 정수, 수익률은 −100% 이상입니다.");let value=p;for(let i=0;i<r;i++)value=value*(1+q/100)+s;const simple=p*(1+r*q/100)+s*(r+q/100*r*(r-1)/2);return [value,simple<0?null:simple,p+s*r];}
  if(kind==="value"){require(p>0&&q!==0&&r!==0,"주가 양수, EPS/BPS 0 제외.");return [q>0?p/q:null,r>0?p/r:null];}
  if(kind==="dcf"){require(p>=0&&q>-100&&r>-100&&q>r&&Number.isInteger(s)&&s>=1&&s<=30,"현금흐름 0 이상, 할인율 > 성장률 > −100%, 기간 1~30년.");let pv=0,cf=p;for(let i=1;i<=s;i++){cf*=1+r/100;pv+=cf/(1+q/100)**i;}const terminal=cf*(1+r/100)/((q-r)/100)/(1+q/100)**s;return [pv,terminal,pv+terminal];}
  if(kind==="expectancy"){require(p>=0&&p<=100&&q>=0&&r>=0&&q+r>0&&s>=0,"승률 0~100%, 이익·손실·비용은 0 이상, 이익+손실 양수.");return [p/100*q-(1-p/100)*r-s,100*(r+s)/(q+r)];}
@@ -37,7 +37,7 @@ export const experiments=[
       "단리 가정 잔액(원)",
       "납입 합계(원)"
     ],
-    "일정한 연 수익률과 연말 납입, 세금·비용 제외. 단리는 각 납입 원금의 실제 남은 연수에만 이율 적용."
+    "일정한 연 수익률과 연말 납입, 세금·비용 제외. 단리는 각 납입 원금의 실제 남은 연수에만 이율 적용. 단리 산술 결과가 음수이면 무차입 투자 모형의 범위를 벗어나므로 비교 잔액을 표시하지 않습니다."
   ],
   [
     "value",

@@ -1,4 +1,4 @@
-const PREFIX="chart-atlas:"+self.registration.scope+":",CACHE=PREFIX+"2.3.0-draft-4";
+const PREFIX="chart-atlas:"+self.registration.scope+":",CACHE=PREFIX+"2.3.0-draft-5";
 const paths=["index.html","styles.css","academy.css","css/foundation.css","favicon.svg","manifest.webmanifest","js/lessons.js","js/academy-content.js","js/expanded-content.js","js/expanded-math.mjs","js/expanded-ui.mjs","css/expanded.css","js/indicators.js","js/finance-formulas.js","js/app.js","js/academy.js","js/foundation/foundation.mjs","js/foundation/storage.mjs","js/foundation/main.mjs","js/foundation/theme-init.js","js/foundation/pwa.mjs","assets/explore-hero.webp","assets/explore-lab.webp","assets/observatory-hero.webp","assets/observatory-lab.webp","pwa/icon-180.png","pwa/icon-192.png","pwa/icon-512.png","pwa/maskable-512.png"];
 const urls=paths.map(p=>new URL(p,self.registration.scope).href),allowed=new Set(urls);
 self.addEventListener("install",event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);try{await c.addAll(urls.map(url=>new Request(url,{cache:"reload"})));}catch(e){await caches.delete(CACHE);throw e;}})()));
