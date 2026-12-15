@@ -2,7 +2,7 @@
 export const rooms = Object.freeze([
   {id:"academy",title:"투자 교육관",en:"Investment Academy",target:"curriculum",links:[["커리큘럼","curriculum"],["금융 용어","glossary"]],state:"available",description:"기초부터 고급까지 기존 레슨과 용어를 학습합니다."},
   {id:"observatory",title:"차트 분석 관측소",en:"Chart Observatory",target:"observatory",links:[["고급 관측소","observatory"],["차트 실습","laboratory"],["캔들 도감","patterns"]],state:"available",description:"가상 시장과 보조지표를 관찰합니다."},
-  {id:"strategies",title:"투자기법 도서관",en:"Strategy Library",target:"room-strategies",links:[["관련 레슨","curriculum"]],lessonIds:[14,17,20,29,69,70,77],state:"partial",description:"기존 전략 관련 레슨으로 연결합니다. 전문 도서관은 v2.5.0 예정입니다."},
+  {id:"strategies",title:"투자기법 도서관",en:"Strategy Library",target:"room-strategies",links:[["관련 레슨","curriculum"]],lessonIds:[14,17,20,29,69,70,77],state:"partial",description:"전략 도서관 개발판: 전략 가설, 합성 차트, 비교 및 조건 설계 실습을 제공합니다."},
   {id:"strategy-lab",title:"전략 검증 실험실",en:"Strategy Laboratory",target:"room-strategy-lab",links:[["관련 레슨","curriculum"]],lessonIds:[40,67,79,80],state:"partial",description:"백테스트와 기대값의 교육 개념을 학습합니다. 실행 엔진은 v2.7.0 예정입니다."},
   {id:"replay",title:"실전 차트 훈련소",en:"Market Replay",target:"dojo",links:[["차트 리플레이","laboratory"],["캔들 문제","dojo"],["챌린지","challenge"]],state:"available",description:"기존 차트 리플레이와 퀴즈로 연습합니다."},
   {id:"trading",title:"모의투자 거래소",en:"Virtual Trading Exchange",target:"room-trading",links:[],state:"planned",description:"v2.8.0 개발 예정입니다. 주문·체결·계좌 기능은 제공하지 않습니다."},
