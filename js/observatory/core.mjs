@@ -7,7 +7,7 @@ function observatoryCore(){
  function validate(rows){
   if(!Array.isArray(rows)||!rows.length||rows.length>limit)throw Error('1–100,000개 봉 필요');
   return rows.map((b,i)=>{
-   if(!b||typeof b!=='object'||!finite(b.t)||!Number.isSafeInteger(b.t)||Math.abs(b.t)>8.64e15||!['o','h','l','c'].every(k=>typeof b[k]==='number'&&finite(b[k])&&b[k]>0&&b[k]<=1e12)||b.h<Math.max(b.o,b.c)||b.l>Math.min(b.o,b.c)||b.h<b.l||!(b.v===null||typeof b.v==='number'&&finite(b.v)&&b.v>=0&&b.v<=1e15)||i&&b.t<=rows[i-1].t)throw Error('행 '+(i+1)+': 가격, 시간, 거래량 또는 순서 오류');
+   if(!b||typeof b!=='object'||!finite(b.t)||!Number.isSafeInteger(b.t)||Math.abs(b.t)>8.64e15||!['o','h','l','c'].every(k=>typeof b[k]==='number'&&finite(b[k])&&b[k]>=1e-9&&b[k]<=1e12)||b.h<Math.max(b.o,b.c)||b.l>Math.min(b.o,b.c)||b.h<b.l||!(b.v===null||typeof b.v==='number'&&finite(b.v)&&b.v>=0&&b.v<=1e15)||i&&b.t<=rows[i-1].t)throw Error('행 '+(i+1)+': 가격, 시간, 거래량 또는 순서 오류');
    if(b.resolution!==undefined&&b.resolution!=='D'||i&&b.resolution!==rows[0].resolution)throw Error('데이터 해상도 혼합 오류');return {t:b.t,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,...(b.resolution==='D'?{resolution:'D'}:{})};
   });
  }

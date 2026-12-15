@@ -34,6 +34,7 @@ jobs:
       - run: node tests/observatory-curriculum.mjs
       - run: node tests/observatory-import.mjs
       - run: node tests/observatory-daily.mjs
+      - run: node tests/observatory-training.mjs
   browser:
     name: Chromium integration
     runs-on: ubuntu-24.04
