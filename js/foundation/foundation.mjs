@@ -19,12 +19,13 @@ export function resolveRoute(hash) {
 }
 export function validateLegacy(data) {
   const errors=[];
-  const list=(key,n)=>{const v=data?.[key];if(!Array.isArray(v)){errors.push(key+": missing");return [];}if(v.length!==n)errors.push(key+": expected "+n);return v;};
+  const list=(key,n)=>{const v=data?.[key];if(!Array.isArray(v)){errors.push(key+": missing");return [];}if(key==="patterns"?v.length!==n:v.length<n)errors.push(key+": expected at least "+n);return v;};
   const lessons=list("lessons",80), glossary=list("glossary",80), patterns=list("patterns",12);
   const unique=(items,field,label)=>{const seen=new Set();for(const item of items){const v=item?.[field];if(v===undefined||v===null||v===""||seen.has(v))errors.push(label+": "+String(v));seen.add(v);}};
   unique(lessons,"id","lesson id");unique(lessons,"slug","lesson slug");unique(patterns,"id","pattern id");
   unique(glossary,0,"glossary term");
   const ids=new Set(lessons.map(l=>l?.id));
+  for(let i=1;i<=80;i++)if(!ids.has(i))errors.push("missing legacy lesson "+i);
   for(const l of lessons){
     if(!l||!Number.isInteger(l.id)||!l.title||!["초급","중급","고급"].includes(l.level)||!data.categories?.includes(l.category)||!Number.isFinite(l.minutes)||l.minutes<=0||!Array.isArray(l.points)||!Array.isArray(l.quiz?.options)||l.quiz.options.length!==4||!Number.isInteger(l.quiz.answer)||l.quiz.answer<0||l.quiz.answer>=4)errors.push("invalid lesson: "+l?.id);
   }

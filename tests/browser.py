@@ -17,12 +17,19 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(base)
     expect(page.locator(".foundation-card")).to_have_count(8)
-    expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(80)
+    expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(110)
     assert page.evaluate("window.ATLAS_ACADEMY.bank.length")==75
+    expect(page.locator(".expanded-course")).to_have_count(6)
+    expect(page.locator(".expanded-experiment")).to_have_count(6)
+    assert page.evaluate("window.ATLAS_DATA.glossary.length")==140
+    page.locator(".expanded-course button").first.click()
+    expect(page.locator(".expanded-assessment").first.locator(".quiz-option")).to_have_count(4)
+    page.locator(".expanded-assessment").first.locator(".quiz-option").first.click()
+    expect(page.locator(".expanded-assessment").first.locator("button").last).to_be_enabled()
     for room in rooms:
         page.goto(base+"#/"+room)
         expect(page.locator('.foundation-card a[data-room="'+room+'"]')).to_have_attribute("aria-current","location")
-    for lesson in range(1,81):
+    for lesson in range(1,111):
         page.goto(base+"#/lesson/"+str(lesson))
         expect(page.locator("#lesson-dialog")).to_be_visible()
         assert page.evaluate("document.querySelector('#dialog-series').textContent").find("LESSON "+str(lesson).zfill(2))>=0
@@ -35,7 +42,7 @@ with sync_playwright() as p:
     page.go_back()
     expect(page.locator("#lesson-dialog")).not_to_be_visible()
     page.goto(base+"#curriculum")
-    expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(80)
+    expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(110)
     page.goto(base+"#laboratory")
     for tf in (3,5,9):
         page.locator('#tf-group button[data-tf="'+str(tf)+'"]').click()
@@ -49,7 +56,7 @@ with sync_playwright() as p:
     backup={"app":"chart-atlas","schemaVersion":1,"completed":[1,2],"dojo":{"total":1,"missed":["C001"]},"theme":"dark","recent":None}
     page.once("dialog",lambda d:d.accept())
     page.locator("#foundation-restore").set_input_files({"name":"backup.json","mimeType":"application/json","buffer":json.dumps(backup).encode()})
-    expect(page.locator("#foundation-progress")).to_contain_text("2 / 80")
+    expect(page.locator("#foundation-progress")).to_contain_text("2 / 110")
     with page.expect_download() as download:
         page.locator("#foundation-backup").click()
     assert json.loads(download.value.path().read_text())["completed"]==[1,2]
@@ -65,7 +72,7 @@ with sync_playwright() as p:
     context.set_offline(True)
     page.goto(base+"#/academy")
     page.reload(wait_until="load")
-    expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(80)
+    expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(110)
     expect(page.locator(".foundation-card")).to_have_count(8)
     page.goto(base+"#/lesson/2")
     expect(page.locator("#lesson-dialog")).to_be_visible()
