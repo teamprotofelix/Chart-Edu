@@ -1,0 +1,11 @@
+# Observatory draft 1
+
+This is an incomplete implementation, not release-ready.
+
+Synthetic calendar: UTC 00:00–06:29, KST 09:00–15:29, weekdays only; no actual market holiday calendar. Imported files require same grid, ISO timestamp with offset, plain CSV or JSON. Source bars are 1 minute. Weekly/monthly completeness is only chronological and cannot verify holiday/session coverage. No live feeds. Renko uses close-only 1-unit brick and one-brick reversal, no intrabar assumptions or volume recovery. Historical volatility is per-bar log-return standard deviation, not annualized. MACD uses fixed 12/26/9; other period limitations shown by indicator name and code. VWAP on aggregated bars is only a typical-price approximation; not session-exact. DI+/DI-, Bollinger and Donchian component series are not distinct indicator families.
+
+Implemented: 10 timeframe options, 6 rendering styles, 20 synthetic scenario choices, 33 indicator series (not 33 distinct families), one chart, basic conditional commentary, local import, PNG export and pointer gestures.
+
+Pending: independent indicator references, full browser and PWA verification, 12 drawing tools, 4-way workspace, 40 pattern guide and 20 detectors, 50 exercises, 30 lesson presets, 3D, workspace persistence, calculation lab, full market-regime and support/resistance rules, robust import wizard, worker/performance and accessibility tests. Do not merge.
+
+Verification: 36 data/transform smoke assertions in JS tool runtime; Node test authored but not run here. Full clone blocked by DNS. CI status pending.

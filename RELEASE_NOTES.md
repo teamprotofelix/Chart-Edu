@@ -1,3 +1,8 @@
+# v2.4.0 — Advanced Chart Observatory (partial draft, not release-ready)
+- Independent chart studio, synthetic data, aggregation, legacy indicator reuse and new indicator series, limited local file import.
+- 35 in-memory data/transform smoke checks executed; Node regression and browser verification pending.
+- Drawing, multi-chart, pattern intelligence, training, 3D and persistence remain incomplete.
+
 # v2.3.0 — Expanded Investment Academy (unreleased draft)
 180 lessons; 200 glossary terms; six courses; six new experiments; session assessments; paired cases; local storage compatibility maintained by design. Not release-ready pending test and financial/content review; see draft test report.
 
