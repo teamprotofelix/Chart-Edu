@@ -14,6 +14,7 @@ export function validateDrawings(items){
 export function createDrawingController(root,canvas,render){
  const $=id=>root.querySelector('#obs-d-'+id),copy=v=>JSON.parse(JSON.stringify(v));
  let dataset=null,items=[],undo=[],redo=[],draft=[],view=null,selected=-1;
+ const datasets=new WeakMap();
  const mode=$('mode'),list=$('objects'),status=$('status');
  for(const [id,label] of tools){let o=document.createElement('option');o.value=id;o.textContent=label;mode.append(o);}
  function refresh(){
@@ -25,8 +26,8 @@ export function createDrawingController(root,canvas,render){
  }
  function save(){undo.push(copy(items));if(undo.length>100)undo.shift();redo=[];}
  function commit(fn){save();fn();draft=[];refresh();render();}
- function reset(rows){if(dataset===rows)return;dataset=rows;items=[];undo=[];redo=[];draft=[];selected=-1;mode.value='pan';refresh();}
- function position(e){if(!view||view.disabled||!view.b.length)return null;const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;if(x<view.left||x>view.right||y<20||y>240)return null;const i=Math.min(view.b.length-1,Math.max(0,Math.floor((x-view.left)/view.step)));return {t:view.b[i].t,p:view.hi-(y-20)/220*(view.hi-view.lo)};}
+ function reset(rows){if(dataset===rows)return;if(dataset)datasets.set(dataset,{items,undo,redo});dataset=rows;const saved=datasets.get(rows);items=saved?.items??[];undo=saved?.undo??[];redo=saved?.redo??[];draft=[];selected=-1;mode.value='pan';refresh();}
+ function position(e){if(!view||view.disabled||!view.b.length)return null;const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;if(x<view.left||x>view.right||y<20||y>240)return null;const i=Math.min(view.b.length-1,Math.max(0,Math.floor((x-view.left)/view.step)));return {t:view.b[i].t,p:Math.max(Number.MIN_VALUE,view.hi-(y-20)/220*(view.hi-view.lo))};}
  function handle(e){
   if(mode.value==='pan')return false;
   if(view?.disabled){status.textContent='렌코에서는 시간축 기반 작도를 지원하지 않습니다.';return true;}

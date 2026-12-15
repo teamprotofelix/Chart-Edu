@@ -32,6 +32,7 @@ jobs:
       - run: node tests/observatory-drawings.mjs
       - run: node tests/observatory-analysis.mjs
       - run: node tests/observatory-curriculum.mjs
+      - run: node tests/observatory-import.mjs
   browser:
     name: Chromium integration
     runs-on: ubuntu-24.04
@@ -60,3 +61,5 @@ jobs:
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8081/Chart-Edu/ >/dev/null
           python tests/browser.py http://127.0.0.1:8080/
           python tests/browser.py http://127.0.0.1:8081/Chart-Edu/
+          python tests/observatory_browser.py http://127.0.0.1:8080/
+          python tests/observatory_browser.py http://127.0.0.1:8081/Chart-Edu/

@@ -17,3 +17,5 @@ Draft 2: 15 chart drawing types, point editing, select/lock/hide/clone/delete, u
 Draft 3: added 40 pattern guide entries (22 automatic shape rules), confirmed swing detection, price-zone candidates, 2–4 time-aligned comparison charts, optional Canvas projected 3D price/MA/volatility, 10 preset configurations and indicator input/output lab. Projection is not WebGL; multi-chart synchronization is common cutoff only. Educational patterns are not trading signals. Acceptance tests pending.
 
 Draft 4: 40 output series, including KAMA/MFI/TSI/Keltner/SAR/Supertrend; 40 lesson presets and 50 numeric chart exercises (10 types × 5 scenarios); save/restore chart configuration. Drawings and imported market data still require separate files; no automatic scoring of drawn shapes. Comparison count includes main chart. Browser acceptance still pending.
+
+Draft 5: CSV quoted fields, Korean/English header mapping, strict date checks and explicit import confirmation. Render cache and pointer animation-frame throttling; analysis limited to recent 2,000 aggregated bars and labeled accordingly. No guarantee of holiday validation or non-KST session support.
