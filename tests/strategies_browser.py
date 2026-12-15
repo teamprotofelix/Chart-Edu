@@ -1,4 +1,4 @@
-import sys
+import sys, json
 from playwright.sync_api import sync_playwright
 url=sys.argv[1]
 with sync_playwright() as p:
@@ -20,6 +20,24 @@ with sync_playwright() as p:
         root.get_by_role("button",name="조건 평가 실험",exact=True).click()
         assert root.get_by_text("Strategy Builder",exact=False).count()>0
         root.get_by_role("button",name="전략 저장",exact=True).click()
+        if width in (390,1024):
+            root.get_by_role('combobox',name='편집 단계').select_option('risk')
+            root.get_by_role('button',name='조건 적용',exact=True).click()
+            root.get_by_role('button',name='Undo',exact=True).click()
+            root.get_by_role('button',name='Redo',exact=True).click()
+            root.get_by_role('textbox',name='전략 이름').fill('전략 버전 2')
+            root.get_by_role('button',name='전략 저장',exact=True).click()
+            saved=page.evaluate("JSON.parse(localStorage.getItem('chart-atlas.strategy-library.v1'))")
+            assert len(saved['records'])==1 and len(saved['records'][0]['versions'])==2
+            root.get_by_role('combobox',name='저장 전략').select_option(saved['records'][0]['id']+'|1')
+            root.get_by_role('button',name='저장 전략 복원',exact=True).click()
+            assert root.get_by_role('textbox',name='전략 이름').input_value()=='RSI 평균회귀'
+            root.get_by_role('button',name='저장 전략 복제',exact=True).click()
+            root.get_by_role('button',name='전략 저장',exact=True).click()
+            assert page.evaluate("JSON.parse(localStorage.getItem('chart-atlas.strategy-library.v1')).records.length")==2
+            invalid={'schemaVersion':1,'name':'bad','entry':{'op':'eval'}}
+            root.get_by_label('전략 JSON 가져오기').set_input_files({'name':'invalid.json','mimeType':'application/json','buffer':json.dumps(invalid).encode()})
+            root.get_by_role('status').get_by_text('지원하지 않는 연산자',exact=False).wait_for()
         root.get_by_role("button",name="전략 비교",exact=True).click()
         assert root.get_by_role("heading",name="전략 비교 (1/4)").count()==1
         root.get_by_role("button",name="연구 노트",exact=True).click()
@@ -28,6 +46,17 @@ with sync_playwright() as p:
         page.reload()
         root.get_by_role("button",name="연구 노트",exact=True).click()
         assert root.get_by_text("1 / 50 전략 학습 완료").count()==1
+        if width==390:
+            root.get_by_role('button',name='전략 지도',exact=True).click()
+            root.get_by_role('searchbox').fill('보호적 풋')
+            root.get_by_role('button',name='학습 열기',exact=True).click()
+            assert root.get_by_text('만기 순손익 (프리미엄 3)',exact=True).count()==1
+            page.wait_for_function('navigator.serviceWorker.controller !== null',timeout=30000)
+            page.context.set_offline(True)
+            page.reload()
+            root.wait_for()
+            assert root.locator('.strategy-grid .strategy-card').count()==50
+            page.context.set_offline(False)
         assert not errors,errors
         page.close()
     browser.close()
