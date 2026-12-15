@@ -28,6 +28,7 @@ jobs:
       - run: node tests/pwa.cjs
       - run: node tests/storage-guard.cjs
       - run: node tests/expanded.mjs
+      - run: node tests/observatory.mjs
   browser:
     name: Chromium integration
     runs-on: ubuntu-24.04

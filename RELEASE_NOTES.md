@@ -1,6 +1,6 @@
 # v2.4.0 — Advanced Chart Observatory (partial draft, not release-ready)
 - Independent chart studio, synthetic data, aggregation, legacy indicator reuse and new indicator series, limited local file import.
-- 35 in-memory data/transform smoke checks executed; Node regression and browser verification pending.
+- 36 in-memory data/transform smoke checks executed; 33 indicator series also passed complete-data prefix checks; missing-volume prefix checks added. Node regression and browser verification pending.
 - Drawing, multi-chart, pattern intelligence, training, 3D and persistence remain incomplete.
 
 # v2.3.0 — Expanded Investment Academy (unreleased draft)

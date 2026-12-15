@@ -64,7 +64,8 @@ function observatoryCore(){
   const c=b.map(x=>x.c),h=b.map(x=>x.h),l=b.map(x=>x.l),v=b.map(x=>x.v),typ=b.map(x=>(x.h+x.l+x.c)/3),map=(a,f)=>a.map((x,i)=>finite(x)?f(x,i):null),join=(a,z,f)=>a.map((x,i)=>finite(x)&&finite(z[i])?f(x,z[i]):null);
   const sma=(x,p=n)=>legacy.sma(x,p),ema=(x,p=n)=>legacy.ema(x,p),wma=(x,p=n)=>rolling(x,p,w=>w.reduce((a,x,i)=>a+x*(i+1),0)/(p*(p+1)/2));
   const compat=b.map(x=>({...x,day:Math.floor(x.t/86400000)}));
-  const missing=v.some(x=>x===null);
+  // Missing volume must not change previously calculated values. Cumulative series reset at gaps.
+  const cumulative=(contribution)=>{let sum=0;return b.map((x,i)=>{const y=contribution(x,i);if(!finite(y)){sum=0;return null;}sum+=y;return sum;});};
   switch(id){
    case 'SMA':return sma(c);case 'EMA':return ema(c);case 'WMA':return wma(c);
    case 'HMA':return wma(join(wma(c,Math.max(1,Math.floor(n/2))),wma(c),(a,z)=>2*a-z),Math.max(1,Math.round(Math.sqrt(n))));
@@ -86,10 +87,10 @@ function observatoryCore(){
    case 'BB %B':{let a=legacy.bollinger(c,n);return a.mid.map((x,i)=>finite(x)&&a.top[i]!==a.bottom[i]?(c[i]-a.bottom[i])/(a.top[i]-a.bottom[i]):null);}
    case 'Donchian high':return rolling(h,n,w=>Math.max(...w));case 'Donchian low':return rolling(l,n,w=>Math.min(...w));
    case 'Volume':return v;case 'Volume MA':return sma(v);
-   case 'OBV':return missing?b.map(()=>null):legacy.obv(compat);
-   case 'CMF':return missing?b.map(()=>null):legacy.cmf(compat,n);
-   case 'VWAP':return missing?b.map(()=>null):legacy.vwap(compat);
-   case 'AD line':{let sum=0;return missing?b.map(()=>null):b.map(x=>sum+=x.h===x.l?0:(2*x.c-x.h-x.l)/(x.h-x.l)*x.v);}
+   case 'OBV':return cumulative((x,i)=>x.v===null?null:i===0||b[i-1].v===null?0:Math.sign(x.c-b[i-1].c)*x.v);
+   case 'CMF':return join(sma(b.map(x=>x.v===null?null:x.h===x.l?0:(2*x.c-x.h-x.l)/(x.h-x.l)*x.v)),sma(v),(x,y)=>y?x/y:null);
+   case 'VWAP':{let sum=0,vol=0,day=null,gap=false;return compat.map(x=>{if(x.day!==day){day=x.day;sum=0;vol=0;gap=false;}if(x.v===null)gap=true;if(gap)return null;sum+=(x.h+x.l+x.c)/3*x.v;vol+=x.v;return vol?sum/vol:null;});}
+   case 'AD line':return cumulative(x=>x.v===null?null:x.h===x.l?0:(2*x.c-x.h-x.l)/(x.h-x.l)*x.v);
    default:throw Error('지원하지 않는 지표');
   }
  }

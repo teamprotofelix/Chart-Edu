@@ -21,17 +21,17 @@ function render(){
  else b.forEach((x,i)=>{const up=x.c>=x.o,xx=X(i);ctx.strokeStyle=ctx.fillStyle=up?'#dc4141':'#387dd7';ctx.lineWidth=1;ctx.setLineDash(x.partial?[2,2]:[]);ctx.beginPath();ctx.moveTo(xx,Y(x.h));ctx.lineTo(xx,Y(x.l));ctx.stroke();if(type==='OHLC'){ctx.beginPath();ctx.moveTo(xx-step*.3,Y(x.o));ctx.lineTo(xx,Y(x.o));ctx.moveTo(xx,Y(x.c));ctx.lineTo(xx+step*.3,Y(x.c));ctx.stroke();}else ctx.fillRect(xx-step*.31,Math.min(Y(x.o),Y(x.c)),Math.max(1,step*.62),Math.max(1,Math.abs(Y(x.o)-Y(x.c))));ctx.setLineDash([]);});
  const maxV=Math.max(1,...b.map(x=>x.v??0));b.forEach((x,i)=>{if(x.v!==null){ctx.fillStyle='#7895b4';ctx.fillRect(X(i)-step*.3,300-48*x.v/maxV,step*.6,48*x.v/maxV);}});
  ctx.fillStyle=fg;ctx.fillText('거래량',4,270);
- const values=O.indicator(id,raw,n,window.ATLAS_MATH);
+ const unavailable=id==='VWAP'&&['D','W','M'].includes(tf); const values=unavailable?raw.map(()=>null):O.indicator(id,raw,n,window.ATLAS_MATH);
  const displayed=type==='Renko'?[]:values.slice(first,last),valid=displayed.filter(Number.isFinite);
  ctx.fillText(id,4,335);if(valid.length){const min=Math.min(...valid),max=Math.max(...valid),y=v=>390-(v-min)/(max-min||1)*64;ctx.strokeStyle='#c78b25';ctx.beginPath();let started=false;displayed.forEach((v,i)=>{if(!Number.isFinite(v)){started=false;return;}if(started)ctx.lineTo(X(i),y(v));else ctx.moveTo(X(i),y(v));started=true;});ctx.stroke();ctx.fillStyle=fg;ctx.fillText(valid.at(-1).toFixed(2),4,355);}
  const selected=b.at(-1);$('summary').textContent='마지막 표시 봉 · O '+selected.o.toFixed(2)+' / H '+selected.h.toFixed(2)+' / L '+selected.l.toFixed(2)+' / C '+selected.c.toFixed(2)+' / V '+(selected.v??'없음');
- $('analysis').replaceChildren(...O.commentary(raw,window.ATLAS_MATH).map(x=>{const li=document.createElement('li');li.textContent=x;return li;}));$('status').textContent=type==='Renko'?'렌코와 원본 지표의 시간축 차이로 지표 선을 숨겼습니다.':tf==='D'||tf==='W'||tf==='M'?'장기 봉 VWAP은 세션 내 거래량 기반 VWAP이 아닙니다.':'가격·지표는 별도 축입니다. 미완성 봉은 해설에서 제외합니다.';
+ $('analysis').replaceChildren(...O.commentary(type==='Renko'?raw.filter(x=>x.t<=selected.t):raw.slice(0,last),window.ATLAS_MATH).map(x=>{const li=document.createElement('li');li.textContent=x;return li;}));$('status').textContent=type==='Renko'?'렌코와 원본 지표의 시간축 차이로 지표 선을 숨겼습니다.':tf==='D'||tf==='W'||tf==='M'?'장기 봉에서는 세션 VWAP을 계산하지 않습니다.':'가격·지표는 별도 축입니다. 미완성 봉은 해설에서 제외합니다.';
  }catch(e){$('status').textContent=e.message;}
 }
 function reset(){offset=0;span=100;render();}
 $('scenario').addEventListener('change',()=>{rows=O.synthetic(Number($('scenario').value),Number($('seed').value));source='합성 데이터 · 가상 평일 정규장';reset();});
 $('regenerate').addEventListener('click',()=>{try{rows=O.synthetic(Number($('scenario').value),Number($('seed').value));source='합성 데이터 · 가상 평일 정규장';reset();}catch(e){$('status').textContent=e.message;}});
-for(const name of ['frame','type','indicator','period'])$(name).addEventListener('change',reset);
+for(const name of ['frame','type','indicator','period'])$(name).addEventListener('change',()=>{ $('period').disabled=['MACD','Volume','OBV','VWAP','AD line'].includes($('indicator').value);reset();});
 $('older').addEventListener('click',()=>{offset=Math.min(Math.max(0,O.transform(O.aggregate(rows,$('frame').value),$('type').value).length-1),offset+Math.floor(span/2));render();});
 $('newer').addEventListener('click',()=>{offset=Math.max(0,offset-Math.floor(span/2));render();});
 $('zoom-in').addEventListener('click',()=>{span=Math.max(10,Math.floor(span*.75));render();});$('zoom-out').addEventListener('click',()=>{span=Math.min(500,Math.ceil(span*1.3));render();});$('reset').addEventListener('click',reset);

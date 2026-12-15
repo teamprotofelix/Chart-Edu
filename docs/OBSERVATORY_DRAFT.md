@@ -9,3 +9,5 @@ Implemented: 10 timeframe options, 6 rendering styles, 20 synthetic scenario cho
 Pending: independent indicator references, full browser and PWA verification, 12 drawing tools, 4-way workspace, 40 pattern guide and 20 detectors, 50 exercises, 30 lesson presets, 3D, workspace persistence, calculation lab, full market-regime and support/resistance rules, robust import wizard, worker/performance and accessibility tests. Do not merge.
 
 Verification: 36 data/transform smoke assertions in JS tool runtime; Node test authored but not run here. Full clone blocked by DNS. CI status pending.
+
+Missing volume: cumulative OBV/AD reset after gaps, CMF requires complete rolling input, session VWAP is unavailable from first missing volume until next session. No future missing-volume state invalidates earlier outputs. Commentary is limited to the displayed end time. Long-term session VWAP is disabled in the studio. CI includes the new Node test.
