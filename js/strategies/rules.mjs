@@ -19,7 +19,7 @@ export function validateRule(root){
  }
  function walk(n,d){if(++count>64||d>8||!obj(n))throw Error('조건 깊이·개수 제한');
   if(['and','or','not'].includes(n.op)){if(!Array.isArray(n.children)||!n.children.length||n.children.length>16||(n.op==='not'&&n.children.length!==1))throw Error('조건 그룹 오류');n.children.forEach(c=>walk(c,d+1));return;}
-  if(!operators.includes(n.op))throw Error('지원하지 않는 연산자');operand(n.left);operand(n.right);if(n.op==='between')operand(n.upper);
+  if(!operators.includes(n.op)||Object.hasOwn(n,'children'))throw Error('지원하지 않는 연산자 또는 구조');operand(n.left);operand(n.right);if(n.op==='between')operand(n.upper);
  }
  walk(root,0);return true;
 }
@@ -33,7 +33,7 @@ export function evaluate(root,bars,index,legacy){
   const key=x.id+':'+x.period;if(!cache.has(key))cache.set(key,O.indicator(x.id,prefix,x.period,legacy));
   const v=cache.get(key)[j];return finite(v)?v:null;
  }
- function walk(n){if(n.children){const values=n.children.map(walk);
+ function walk(n){if(['and','or','not'].includes(n.op)){const values=n.children.map(walk);
   if(n.op==='not')return values[0]===null?null:!values[0];
   if(n.op==='and')return values.includes(false)?false:values.includes(null)?null:true;
   return values.includes(true)?true:values.includes(null)?null:false;}
