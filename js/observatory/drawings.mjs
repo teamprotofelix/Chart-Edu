@@ -11,8 +11,8 @@ export function validateDrawings(items){
   return {kind:x.kind,points:x.points.map(p=>({t:p.t,p:p.p})),label:x.label,color:x.color,locked:x.locked,hidden:x.hidden};
  });
 }
-export function createDrawingController(root,canvas,render){
- const $=id=>root.querySelector('#obs-d-'+id),copy=v=>JSON.parse(JSON.stringify(v));
+export function createDrawingController(root,canvas,render,prefix="obs-d-"){
+ const $=id=>root.querySelector('#'+prefix+id),copy=v=>JSON.parse(JSON.stringify(v));
  let dataset=null,items=[],undo=[],redo=[],draft=[],view=null,selected=-1;
  const datasets=new WeakMap();const hashCache=new WeakMap();
  const mode=$('mode'),list=$('objects'),status=$('status');
@@ -97,5 +97,5 @@ export function createDrawingController(root,canvas,render){
   ctx.fillStyle=$('color').value;for(const p of draft){ctx.beginPath();ctx.arc(...coord(p),4,0,Math.PI*2);ctx.fill();}
   ctx.restore();
  }
- refresh();return {reset,handle,paint,getSelected:()=>items[selected]?copy(items[selected]):null,isPan:()=>mode.value==='pan'};
+ refresh();return {snapshot:()=>copy(items),restore(list){items=validateDrawings(list);undo=[];redo=[];draft=[];selected=-1;refresh();},reset,handle,paint,getSelected:()=>items[selected]?copy(items[selected]):null,isPan:()=>mode.value==='pan'};
 }

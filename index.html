@@ -32,6 +32,7 @@
   <script type="module" src="js/observatory/studio.mjs"></script>
   <link rel="stylesheet" href="css/strategies.css">
   <script type="module" src="js/strategies/library.mjs"></script>
+<link rel="stylesheet" href="css/replay.css"><script type="module" src="js/replay/arena.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -68,6 +69,7 @@
         <h1>시장은 숫자로 말하고,<br><em>우리는 차트로 읽습니다.</em></h1>
         <p>캔들 하나에서 시작해 추세·지표·ETF·커버드콜·선물까지.<br>외우는 기술적 분석이 아닌, <strong>직접 관찰하고 판단하는 공부</strong>를 시작하세요.</p>
         <div class="hero-actions"><a class="btn btn-primary" href="#curriculum">나의 학습 시작하기 <span>↗</span></a><a class="btn btn-outline" href="#laboratory"><span class="play-icon">▶</span> 인터랙티브 차트 체험</a></div>
+        <div class="hero-mini"><a class="arena-open" href="#/replay">▶ 실전 훈련소 · Market Replay Arena</a></div>
         <div class="hero-mini"><div class="mini-icon">✦</div><span>하나의 정답보다 중요한 것<br><b>근거가 있는 판단 습관</b></span></div>
       </div>
       <div class="hero-bottom container"><span>SCROLL TO EXPLORE <b>↓</b></span><span>NO SIGN-UP · NO API KEYS · 100% LOCAL LEARNING</span></div>
@@ -236,5 +238,6 @@
   <footer class="footer"><div class="container footer-main"><div><div class="footer-logo">CHART <span>ATLAS</span> <small>✦</small></div><p>데이터를 보는 눈, 불확실성을 대하는 태도.<br>기술적 분석을 위한 독립형 학습 공간.</p></div><div class="footer-links"><a href="#curriculum">커리큘럼</a><a href="#laboratory">실험실</a><a href="#patterns">캔들 도감</a><a href="#dojo">캔들 훈련</a><a href="#products">ETF·선물</a><a href="#challenge">퀴즈</a><a href="#glossary">용어</a></div></div><div class="container footer-bottom"><span>© 2026 CHART ATLAS · Educational project</span><span>가상 가격·모의 계산 사용 · 투자 권유 아님 · 회원가입/데이터 전송 없음</span></div></footer>
   <dialog id="lesson-dialog" class="lesson-dialog" aria-labelledby="dialog-title"><div class="dialog-inner"><div class="dialog-header"><span id="dialog-series">LESSON</span><button type="button" id="dialog-close" class="dialog-close" aria-label="레슨 닫기">×</button></div><article id="lesson-article"></article></div></dialog>
   <button id="back-top" class="back-top" title="맨 위로" aria-label="맨 위로 이동">↑</button>
+<dialog id="replay" aria-label="실전 훈련소"></dialog><template id="replay-tools"><div class="line"><label>도구<select id="ra-d-mode"><option value="pan">차트 이동</option><option value="edit">기준점 수정</option></select></label><label>객체<select id="ra-d-objects"></select></label><label>기준점<select id="ra-d-anchor"></select></label><label>색상<input id="ra-d-color" type="color" value="#c78b25"></label><label>메모<input id="ra-d-label" maxlength="120"></label><button id="ra-d-apply">편집 적용</button><label>기준점 UTC 시각<input id="ra-d-time" type="text" placeholder="ISO 8601"></label><label>가격<input id="ra-d-price" type="number" step="any"></label><button id="ra-d-anchor-apply">좌표 적용</button><button hidden id="ra-d-local-save">기기 저장</button><button hidden id="ra-d-local-load">기기 복원</button><button id="ra-d-lock">잠금 전환</button><button id="ra-d-hide">숨김 전환</button><button id="ra-d-duplicate">복제</button><button id="ra-d-delete">삭제</button><button id="ra-d-clear">전체 삭제</button><button id="ra-d-undo">실행 취소</button><button id="ra-d-redo">다시 실행</button><button hidden id="ra-d-export">작도 JSON 저장</button><label hidden>작도 JSON 복원<input type="file" hidden id="ra-d-import" accept=".json"></label></div><p id="ra-d-status" role="status"></p></template>
 </body>
 </html>
