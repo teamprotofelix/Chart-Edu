@@ -41,3 +41,23 @@ done
 ## 실제 Chromium 화면
 
 [홈](replay-screens/home.jpg) · [도서관](replay-screens/library.jpg) · [블라인드](replay-screens/blind.jpg) · [작도](replay-screens/drawing.jpg) · [4분할](replay-screens/multi.jpg) · [전략](replay-screens/strategy.jpg) · [체결](replay-screens/execution.jpg) · [마리](replay-screens/coach.jpg) · [복기](replay-screens/review.jpg) · [오늘](replay-screens/daily.jpg) · [성취도](replay-screens/performance.jpg) · [3D](replay-screens/projection.jpg) · [태블릿](replay-screens/768-system.jpg) · [스마트폰](replay-screens/390-dark.jpg) · [라이트](replay-screens/1024-light.jpg) · [다크](replay-screens/1280-dark.jpg)
+
+## PR #5 추가 회귀 · d49e498 이후
+
+| 로컬 결과 | 검사 |
+|---|---|
+| PASS | 기존 Node 21종과 replay-timeline.mjs. 102개 완료 기록과 100건의 청산, 202개 고유 과제, 미래 작도 격리, 증분 값 대조 포함 |
+| PASS | 같은 봉 유지·예약과 다른 봉 수동 예약, 직접 청산, 손절·목표·갭·동시 도달. 이벤트 누락·중복·순서 변경, 미래 체결, 손익·비용·위험·R 변경 거부 |
+| PASS | Playwright Chromium, Firefox, WebKit. 매수 확정 → 다음 판단 → 유지 확정 → 예약 → 새로고침과 이어서 하기 → 다음 봉 → 진행 저장 → 새로고침과 이어서 하기 → 전체 공개 → 성취도와 복기 |
+| PASS | 새 프로필로 JSON 가져오기, 미열람 블라인드 시작, 사본 복기와 새로고침, 21~23번과 24번 분류 비교, 점수·배지 제외 |
+
+저장소 루트에서 아래 명령으로 추가 검사를 실행합니다. 브라우저 검사는 앞서 설명한 로컬 서버가 필요합니다.
+
+```sh
+node tests/replay-timeline.mjs
+for engine in chromium firefox webkit; do
+  python tests/replay_gate_browser.py http://127.0.0.1:8080/ "$engine"
+done
+```
+
+이전 소스 d49e498의 js 및 tests/replay-fixture.mjs에 현재 replay-timeline.mjs를 복사해 실행하면 첫 비교가 세 단계에서 실패합니다. [측정과 제한 사항](FINAL_STABILIZATION_V2.6.0.md) 및 [원격 실행](https://github.com/teamprotofelix/Chart-Edu/pull/5/checks)을 함께 확인하세요.

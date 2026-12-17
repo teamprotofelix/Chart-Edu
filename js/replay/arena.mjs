@@ -19,6 +19,8 @@ import {
   save,
   restore,
   historyList,
+  exposedHere,
+  markViewed,
   hash,
   dataset,
   seal,
@@ -35,7 +37,7 @@ import {
   fold,
   download,
 } from "./ui.mjs";
-import { mean, record, wasExposed, category } from "./assessment.mjs";
+import { mean, record, scored, category } from "./assessment.mjs";
 import { training } from "./training.mjs";
 import { review } from "./review.mjs";
 
@@ -193,11 +195,7 @@ function home(item, today = false) {
     for (const sc of items) {
       const card = el("article"),
         done = records.some(
-          (x) =>
-            x.id === sc.id &&
-            x.done &&
-            (!today || x.daily === day) &&
-            x.score != null,
+          (x) => x.id === sc.id && scored(x) && (!today || x.daily === day),
         );
       card.append(
         el(
@@ -320,7 +318,7 @@ function home(item, today = false) {
         ? choice
         : options.find((x) => x.id === sc.strategy);
       const m = custom ? 6 : mode;
-      const seen = !custom && wasExposed(historyList(), sc.id, sc.version);
+      const seen = !custom && exposedHere(sc.id, sc.version);
       const s = {
         uid,
         rev: 0,
@@ -342,6 +340,8 @@ function home(item, today = false) {
         speed: 1,
         drawings: [],
         log: [],
+        timelineVersion: 1,
+        timeline: [],
         trades: [],
         name: selected.name,
         strategy: selected.id || null,
@@ -377,8 +377,10 @@ async function resume(s) {
 }
 function openSession(s, rows) {
   reset();
-  if (s.done) dispose = review(main, s, rows, () => home(byId(s.strategy)));
-  else {
+  if (s.done) {
+    dispose = review(main, s, rows, () => home(byId(s.strategy)));
+    markViewed(s, fail);
+  } else {
     const current = request();
     const edit = () =>
       training(
@@ -426,10 +428,7 @@ function openSession(s, rows) {
 function performancePage() {
   reset();
   const list = historyList(),
-    valid = list.filter((x) => !x.bad),
-    scores = valid.filter(
-      (s) => s.done && s.score != null && !s.imported && s.mode !== 6,
-    );
+    scores = list.filter(scored);
   const days = new Set(scores.filter((s) => s.daily).map((s) => s.daily));
   let streak = 0;
   while (days.has(dayKey(Date.now() - streak * 86400000))) streak++;

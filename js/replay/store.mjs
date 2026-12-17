@@ -1,6 +1,6 @@
 import { catalog, generate, modes, daily, facts, provider } from "./market.mjs";
-import { assess, mean } from "./assessment.mjs";
-import { advance, intent } from "./execution.mjs";
+import { assess, mean, observation, wasExposed } from "./assessment.mjs";
+import { advance, decide, reserveExit, complete } from "./execution.mjs";
 import { definitions, validateDefinition } from "../strategies/rules.mjs";
 import { validateDrawings } from "../observatory/drawings.mjs";
 import { observatory as O } from "../observatory/core.mjs";
@@ -281,51 +281,58 @@ function decisionFields(s, d, rows, draft) {
   );
 }
 function verifyLedger(s, rows) {
-  const sim = { n: 1, max: 1, points: [], trades: [], pos: null, sell: false };
-  // A manual close between decisions is submitted after the preceding minute.
-  const manual = s.trades
+  const sim = {
+    n: 1,
+    max: 1,
+    points: [],
+    log: [],
+    def: s.def,
+    trades: [],
+    pos: null,
+    sell: false,
+    timeline: [],
+  };
+  // Previous saves kept only the last manual reservation. Each earlier
+  // reservation is recoverable from the next original bar's opening time.
+  const exits = s.trades
     .filter((t) => t?.reason === "예약 청산")
     .map((t) => rows.findIndex((b) => b.t === t.closed));
-  if (s.sell) manual.push(s.n);
-  if (s.sellAt != null)
-    requireValid(
-      integer(s.sellAt, 1, s.n) &&
-        manual.includes(s.sellAt) &&
-        !s.log.some((d) => d.n === s.sellAt),
-      "예약 시각 불일치",
-    );
+  if (s.sell) exits.push(s.n);
+  requireValid(new Set(exits).size === exits.length, "중복 청산 예약");
   const orders = new Map(s.log.map((d) => [d.n, d]));
-  for (const n of [...new Set([...orders.keys(), ...manual, s.n])].sort(
+  for (const n of [...new Set([...orders.keys(), ...exits, s.n])].sort(
     (a, b) => a - b,
   )) {
     requireValid(integer(n, 1, s.n), "청산 시점 오류");
     advance(sim, rows, n);
     const d = orders.get(n);
-    if (d?.action === "가상 매수") {
-      requireValid(!sim.pos, "중복 진입");
-      const { qty, stop, target, fee, slip } = d;
-      sim.pos = intent(
-        { qty, stop, target, fee, slip },
-        d.close,
-        d.at,
-        s.def.side,
-      );
+    if (d) {
+      decide(sim, d, rows.length);
+      sim.log.push(d);
     }
-    if (d?.action === "유지") requireValid(sim.pos?.entry, "보유 이력 없음");
-    if (d?.action === "가상 청산" || manual.includes(n)) {
-      requireValid(
-        sim.pos?.entry && (!d || d.action === "가상 청산"),
-        "청산 이력 오류",
-      );
-      sim.sell = true;
+    if (exits.includes(n) && d?.action !== "가상 청산") {
+      requireValid(!s.points.includes(n) || d, "판단 전 청산 예약");
+      reserveExit(sim, rows.length);
     }
   }
+  if (s.done) complete(sim);
+  requireValid(sim.sellAt === s.sellAt, "예약 시각 불일치");
   requireValid(
     same(sim.pos, s.pos ?? null) &&
       same(sim.trades, s.trades) &&
       sim.sell === (s.sell ?? false),
     "체결·위험액·손익 불일치",
   );
+  if ("timeline" in s || "timelineVersion" in s)
+    requireValid(
+      s.timelineVersion === 1 && same(sim.timeline, s.timeline),
+      "거래 이벤트 순서 불일치",
+    );
+  else {
+    // Upgrade only the verified in-memory copy. Reading never writes storage.
+    s.timelineVersion = 1;
+    s.timeline = sim.timeline;
+  }
 }
 export function restore(s, custom, math = globalThis.window?.ATLAS_MATH) {
   const def = header(s),
@@ -426,4 +433,28 @@ export async function dataset(key, rows) {
   } finally {
     db.close();
   }
+}
+
+// A viewed copy affects future classification, never the imported record or its score.
+const views = new Set();
+const viewKey = (id, version) =>
+  "chart-atlas.replay-view.1." + version + "." + observation(id);
+export function markViewed(s, fail, storage = localStorage) {
+  if (!s.imported || s.custom) return;
+  const key = viewKey(s.id, s.version);
+  if (views.has(key)) return;
+  views.add(key);
+  try {
+    storage.setItem(key, "1");
+  } catch {
+    fail(Error("열람 기록 저장 실패 · 이 페이지에서만 재도전으로 처리됩니다."));
+  }
+}
+export function exposedHere(id, version, exclude, storage = localStorage) {
+  const key = viewKey(id, version);
+  return (
+    views.has(key) ||
+    storage.getItem(key) === "1" ||
+    wasExposed(historyList(storage), id, version, exclude)
+  );
 }

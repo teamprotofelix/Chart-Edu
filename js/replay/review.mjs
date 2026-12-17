@@ -199,6 +199,27 @@ export function review(main, s, rows, again) {
       ),
     );
   report.append(el("h3", position(s)), el("p", assumptions));
+  if (s.timeline?.length)
+    report.append(
+      fold(
+        "거래 시간순 기록",
+        ...s.timeline.map((e) =>
+          el(
+            "p",
+            [
+              e.seq + "번",
+              e.n + "봉",
+              e.kind,
+              e.action,
+              e.reason,
+              e.price != null ? fmt(e.price) : null,
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          ),
+        ),
+      ),
+    );
   for (const x of s.trades)
     report.append(
       el(

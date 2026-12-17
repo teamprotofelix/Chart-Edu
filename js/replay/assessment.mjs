@@ -98,8 +98,15 @@ export const csvCell = (x) =>
   '"';
 
 // Exposure belongs to the shared observation, even if the learner never submitted.
+export const observation = (i) => ([20, 21, 22].includes(i) ? 20 : i);
+export const scored = (s) =>
+  !s.bad &&
+  !s.imported &&
+  !s.custom &&
+  s.mode !== 6 &&
+  s.done &&
+  s.score != null;
 export function wasExposed(list, id, version, exclude) {
-  const group = (i) => ([20, 21, 22].includes(i) ? 20 : i);
   return list.some(
     (x) =>
       !x.bad &&
@@ -107,7 +114,7 @@ export function wasExposed(list, id, version, exclude) {
       !x.imported &&
       !x.custom &&
       x.version === version &&
-      group(x.id) === group(id) &&
+      observation(x.id) === observation(id) &&
       (x.mode === 0 ||
         x.hints > 0 ||
         x.log.length > 0 ||

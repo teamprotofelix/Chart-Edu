@@ -1,4 +1,4 @@
-import { record, wasExposed } from "./assessment.mjs";
+import { record } from "./assessment.mjs";
 import { hash, seal, drawingStamp } from "./store.mjs";
 import { download } from "./ui.mjs";
 import {
@@ -9,8 +9,15 @@ import {
   question,
   facts,
 } from "./market.mjs";
-import { clock, advance, intent } from "./execution.mjs";
-import { save, historyList } from "./store.mjs";
+import {
+  clock,
+  advance,
+  intent,
+  decide,
+  reserveExit,
+  complete,
+} from "./execution.mjs";
+import { save, exposedHere, markViewed } from "./store.mjs";
 import { assess, coach, weights, mean } from "./assessment.mjs";
 import { charts, fmt, time } from "./chart.mjs";
 import { el, group, line, btn, select, input, fold } from "./ui.mjs";
@@ -197,6 +204,8 @@ export function training(main, s, rows, fail, finish, home) {
       between();
       lastPanel = panel;
     }
+    if (s.imported && (s.n > s.start || s.hints || s.log.length))
+      markViewed(s, fail);
   }
   function renderTable() {
     const t = el("table"),
@@ -243,8 +252,7 @@ export function training(main, s, rows, fail, finish, home) {
       return;
     const before = structuredClone(s);
     try {
-      if (!s.retry && !s.custom)
-        s.retry = wasExposed(historyList(), s.id, s.version, s.uid);
+      if (!s.retry && !s.custom) s.retry = exposedHere(s.id, s.version, s.uid);
       record(s, "reveal");
       s.draft = null;
       const points = s.points;
@@ -255,7 +263,7 @@ export function training(main, s, rows, fail, finish, home) {
         !free && s.log.length === 2
           ? mean(s.log.map((d) => d.grade.score))
           : null;
-      s.done = true;
+      complete(s);
       record(s, "complete");
       if (persist()) finish();
       else {
@@ -333,6 +341,7 @@ export function training(main, s, rows, fail, finish, home) {
         if (s.n <= 1) return;
         s.n--;
         s.log = [];
+        s.timeline = [];
         s.trades = [];
         s.pos = null;
         s.sell = false;
@@ -417,6 +426,7 @@ export function training(main, s, rows, fail, finish, home) {
         record(s, "hint");
         if (!persist()) return;
         feedback.textContent = coach(f, mode, step);
+        markViewed(s, fail);
       }),
     );
   left.append(
@@ -498,6 +508,7 @@ export function training(main, s, rows, fail, finish, home) {
           s.hints++;
           record(s, "strategy");
           if (!persist()) return;
+          markViewed(s, fail);
           strategy.append(
             el(
               "p",
@@ -589,22 +600,9 @@ export function training(main, s, rows, fail, finish, home) {
               });
               snap.grade = assess(f, snap, s.log.at(-1), mode);
               snap.drawingStamp = drawingStamp(s, rows, s.n, snap.drawings);
+              decide(s, snap, rows.length);
               s.log.push(snap);
               record(s, "submit");
-              if (d.action === "가상 매수")
-                s.pos = intent(
-                  {
-                    qty: d.qty,
-                    stop: d.stop,
-                    target: d.target,
-                    fee: d.fee,
-                    slip: d.slip,
-                  },
-                  close,
-                  p.asOf,
-                  s.def.side,
-                );
-              if (d.action === "가상 청산") s.sell = true;
               s.draft = null;
               pause();
               update();
@@ -724,8 +722,7 @@ export function training(main, s, rows, fail, finish, home) {
       aside.append(
         btn("다음 시가 청산 예약", () => {
           pause();
-          s.sell = true;
-          s.sellAt = s.n;
+          reserveExit(s, rows.length);
           update();
           persist();
         }),
