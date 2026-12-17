@@ -9,7 +9,7 @@ import {
 import { position, assumptions } from "./training.mjs";
 import { charts, fmt, time } from "./chart.mjs";
 import { el, line, group, btn, link, fold, download } from "./ui.mjs";
-import { csvCell, category } from "./assessment.mjs";
+import { csvCell, category, weights } from "./assessment.mjs";
 import { byId } from "../strategies/catalog.mjs";
 export function review(main, s, rows, again) {
   const sc = catalog[s.id],
@@ -143,11 +143,11 @@ export function review(main, s, rows, again) {
         d.limit,
         d.index ? d.revise : d.action,
       ];
-      Object.entries(d.grade.checks).forEach(([k, v], i) =>
+      Object.keys(weights).forEach((k, i) =>
         a.append(
           el(
             "div",
-            (v ? "✓ " : "재검토 · ") +
+            (d.grade.checks[k] ? "✓ " : "재검토 · ") +
               k +
               " / " +
               (answers[i] || "미기록") +

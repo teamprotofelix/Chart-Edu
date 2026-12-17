@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { fixture, math } from "./replay-fixture.mjs";
-import { restore, save, hash } from "../js/replay/store.mjs";
+import { restore, save, seal, drawingStamp } from "../js/replay/store.mjs";
 import { intent, advance } from "../js/replay/execution.mjs";
 const { s, d, rows } = fixture();
 s.log.push(d);
@@ -81,4 +81,75 @@ for (const k of [
   bad.trades[0][k]++;
   assert.throws(() => verify(bad), k);
 }
-console.log("PASS session, timeline, settlement, grades and conflicts");
+
+// Record property order is immaterial. Array order, every value and every key matter.
+const reordered = structuredClone(s);
+reordered.trades[0] = Object.fromEntries(
+  Object.entries(reordered.trades[0]).reverse(),
+);
+verify(reordered);
+reordered.trades[0].pnl += 1;
+assert.throws(() => verify(reordered));
+
+console.log(
+  "PASS session, timeline, settlement, grades, conflicts and record key order",
+);
+
+import { definitions } from "../js/strategies/rules.mjs";
+import { catalog, stream, facts } from "../js/replay/market.mjs";
+import { record, assess, mean } from "../js/replay/assessment.mjs";
+let settled = 0;
+for (const sc of catalog) {
+  const { s, rows, d } = fixture(sc.id),
+    at = stream(rows);
+  record(s, "start");
+  for (const [index, n] of s.points.entries()) {
+    advance(s, rows, n);
+    assert.equal(n, s.n);
+    const p = at(n),
+      close = rows[n - 1].c;
+    const snap = {
+      ...d,
+      index,
+      n,
+      close,
+      at: p.asOf,
+      f: facts(p, sc, s.def, math),
+      action:
+        s.def.side === "short" ? "관망" : s.pos ? "가상 청산" : "가상 매수",
+    };
+    snap.drawingStamp = drawingStamp(s, rows, n, snap.drawings);
+    snap.grade = assess(snap.f, snap, s.log.at(-1), s.mode);
+    s.log.push(snap);
+    record(s, "submit");
+    if (snap.action === "가상 매수")
+      s.pos = intent(
+        { qty: 1, stop: 1, target: 1000, slip: 1, fee: 2 },
+        close,
+        p.asOf,
+        s.def.side,
+      );
+    if (snap.action === "가상 청산") s.sell = true;
+  }
+  record(s, "reveal");
+  advance(s, rows, rows.length);
+  s.done = true;
+  record(s, "complete");
+  s.score = mean(s.log.map((d) => d.grade.score));
+  seal(s, rows);
+  assert.equal(
+    restore(JSON.parse(JSON.stringify(s)), null, math).length,
+    rows.length,
+  );
+  settled += s.trades.length;
+}
+assert.equal(
+  settled,
+  catalog.filter((sc) => definitions[sc.strategy].side === "long").length,
+);
+console.log(
+  "PASS completed session round trips",
+  catalog.length,
+  "settlements",
+  settled,
+);

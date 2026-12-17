@@ -75,7 +75,20 @@ const integer = (n, min, max = Number.MAX_SAFE_INTEGER) =>
 const validFrames = (a) =>
   Array.isArray(a) && a.length === 4 && a.every((tf) => O.frames.includes(tf));
 const overlay = (v) => ["SMA", "EMA", "WMA"].includes(v);
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// Checksums protect the serialized record. Recomputed records may have a
+// different property insertion order, particularly after import.
+function canonical(value) {
+  return JSON.stringify(value, (_, v) =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.keys(v)
+            .sort()
+            .map((k) => [k, v[k]]),
+        )
+      : v,
+  );
+}
+const same = (a, b) => canonical(a) === canonical(b);
 export function drawingStamp(s, rows, n, items) {
   return hash([
     "atlas.replay.drawings",
