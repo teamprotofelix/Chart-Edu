@@ -15,7 +15,15 @@ import { byId } from "../strategies/catalog.mjs";
 import { readState } from "../strategies/storage.mjs";
 import { parseInput, guess, mappedRows } from "../observatory/importer.mjs";
 import { observatory as O } from "../observatory/core.mjs";
-import { save, restore, historyList, hash, dataset } from "./store.mjs";
+import {
+  save,
+  restore,
+  historyList,
+  hash,
+  dataset,
+  seal,
+  drawingStamp,
+} from "./store.mjs";
 import {
   el,
   group,
@@ -27,7 +35,7 @@ import {
   fold,
   download,
 } from "./ui.mjs";
-import { mean } from "./assessment.mjs";
+import { mean, record, wasExposed, category } from "./assessment.mjs";
 import { training } from "./training.mjs";
 import { review } from "./review.mjs";
 
@@ -37,6 +45,30 @@ const root = document.querySelector("#replay"),
 warning.setAttribute("role", "alert");
 let dispose = () => {},
   generation = 0;
+let operation = 0;
+function request() {
+  const screen = generation,
+    id = ++operation;
+  return () => root.open && screen === generation && id === operation;
+}
+async function create(s, rows, current) {
+  let added = false,
+    committed = false;
+  try {
+    if (!current()) return false;
+    if (s.custom) {
+      await dataset(s.uid, rows);
+      added = true;
+    }
+    if (!current()) return false;
+    seal(s, rows);
+    save(s);
+    committed = true;
+    return true;
+  } finally {
+    if (added && !committed) await dataset(s.uid, null);
+  }
+}
 const fail = (e) => {
   warning.textContent = e.message || String(e);
 };
@@ -78,8 +110,7 @@ route();
 
 function home(item, today = false) {
   reset();
-  const token = generation,
-    day = dayKey(),
+  const day = dayKey(),
     records = historyList();
   const active = records.find((x) => !x.bad && !x.done);
   const banner = group(
@@ -103,7 +134,7 @@ function home(item, today = false) {
       el(
         "p",
         item.title.ko +
-          " · 자동 평가 불가. 필요한 데이터 또는 규칙을 지원하지 않습니다. " +
+          " · 자동 평가 불가. 훈련은 별도 선택한 전략으로 진행합니다. 필요한 데이터 또는 규칙을 지원하지 않습니다. " +
           item.requiredData.join(", "),
       ),
     );
@@ -223,7 +254,10 @@ function home(item, today = false) {
   upload.type = "file";
   upload.accept = ".csv,.json";
   upload.setAttribute("aria-label", "사용자 데이터");
-  upload.onchange = () => (file = upload.files[0]);
+  upload.onchange = () => {
+    operation++;
+    file = upload.files[0];
+  };
   if (!today)
     main.append(
       fold(
@@ -239,11 +273,14 @@ function home(item, today = false) {
           input("공개 봉", "number", 60, (v) => (visible = v)),
           input("추가 판단 봉", "number", 90, (v) => (checkpoint = v)),
           btn("파일로 시작", async () => {
+            const current = request();
             try {
               if (!file || file.size > 16 * 1024 * 1024)
                 throw Error("파일 크기 확인");
+              const source = await file.text();
+              if (!current()) return;
               const parsed = parseInput(
-                await file.text(),
+                source,
                 /\.csv$/i.test(file.name) ? "csv" : "json",
               );
               const data = mappedRows(
@@ -263,9 +300,9 @@ function home(item, today = false) {
                 checkpoint >= data.length
               )
                 throw Error("행 범위와 공개·판단 순서를 확인하세요.");
-              if (token === generation) start(catalog[0], data);
+              if (current()) start(catalog[0], data);
             } catch (e) {
-              fail(e);
+              if (current()) fail(e);
             }
           }),
         ),
@@ -274,6 +311,7 @@ function home(item, today = false) {
   main.append(grid);
   list();
   async function start(sc, custom) {
+    const current = request();
     try {
       const uid = crypto.randomUUID(),
         rows = custom || generate(sc),
@@ -282,13 +320,7 @@ function home(item, today = false) {
         ? choice
         : options.find((x) => x.id === sc.strategy);
       const m = custom ? 6 : mode;
-      const seen = historyList().some(
-        (x) =>
-          x.id === sc.id &&
-          !x.imported &&
-          !x.custom &&
-          (x.max > n || x.log.length || x.done),
-      );
+      const seen = !custom && wasExposed(historyList(), sc.id, sc.version);
       const s = {
         uid,
         rev: 0,
@@ -324,42 +356,80 @@ function home(item, today = false) {
         hints: 0,
         done: false,
       };
-      if (custom) await dataset(uid, rows);
-      if (token !== generation) return;
-      save(s);
-      openSession(s, rows);
+      record(s, "start");
+      if (m === 0) record(s, "guide");
+      if ((await create(s, rows, current)) && current()) openSession(s, rows);
     } catch (e) {
-      fail(e);
+      if (current()) fail(e);
     }
   }
 }
 async function resume(s) {
-  const token = generation;
+  const current = request();
   try {
-    const rows = restore(s, s.custom ? await dataset(s.uid) : null);
-    if (token === generation) openSession(s, rows);
+    const data = s.custom ? await dataset(s.uid) : null;
+    if (!current()) return;
+    const rows = restore(s, data);
+    if (current()) openSession(s, rows);
   } catch (e) {
-    fail(e);
+    if (current()) fail(e);
   }
 }
 function openSession(s, rows) {
   reset();
   if (s.done) dispose = review(main, s, rows, () => home(byId(s.strategy)));
-  else
-    dispose = training(
-      main,
-      s,
-      rows,
-      fail,
-      () => openSession(s, rows),
-      () => home(),
-    );
+  else {
+    const current = request();
+    const edit = () =>
+      training(
+        main,
+        s,
+        rows,
+        fail,
+        () => openSession(s, rows),
+        () => home(),
+      );
+    if (!navigator.locks) {
+      dispose = edit();
+      return;
+    }
+    navigator.locks
+      .request("chart-atlas.replay." + s.uid, { ifAvailable: true }, (lock) => {
+        if (!current()) return;
+        if (!lock) {
+          main.append(btn("기록 다시 열기", performancePage));
+          fail(Error("다른 탭에서 이 세션을 사용 중입니다."));
+          return;
+        }
+        const saved = historyList().find((x) => x.uid === s.uid);
+        if (!saved || saved.rev !== s.rev || saved.done) {
+          main.append(btn("기록 다시 열기", performancePage));
+          fail(Error("저장 버전이 변경되었습니다."));
+          return;
+        }
+        const stop = edit();
+        return new Promise((release) => {
+          dispose = () => {
+            try {
+              stop();
+            } finally {
+              release();
+            }
+          };
+        });
+      })
+      .catch((e) => {
+        if (current()) fail(e);
+      });
+  }
 }
 function performancePage() {
   reset();
   const list = historyList(),
     valid = list.filter((x) => !x.bad),
-    scores = valid.filter((s) => s.done && s.score != null && !s.imported);
+    scores = valid.filter(
+      (s) => s.done && s.score != null && !s.imported && s.mode !== 6,
+    );
   const days = new Set(scores.filter((s) => s.daily).map((s) => s.daily));
   let streak = 0;
   while (days.has(dayKey(Date.now() - streak * 86400000))) streak++;
@@ -383,7 +453,7 @@ function performancePage() {
   );
   const cards = group("cards");
   for (const [title, filter] of [
-    ["최초 시험", (s) => !s.retry && !s.hints && s.mode !== 0],
+    ["최초 시험", (s) => category(s) === "최초 시험"],
     ["재도전", (s) => s.retry],
     ["가이드·힌트", (s) => !s.retry && (s.hints || s.mode === 0)],
     ...fields.map((v, i) => [v, (s) => catalog[s.id].field === i]),
@@ -439,7 +509,7 @@ function performancePage() {
     [80, 100],
   ]) {
     const sample = scores
-      .filter((s) => !s.retry)
+      .filter((s) => category(s) === "최초 시험")
       .flatMap((s) => s.log)
       .filter((d) => d.confidence >= min && d.confidence <= max);
     if (sample.length)
@@ -491,11 +561,14 @@ function performancePage() {
   upload.accept = ".json";
   upload.setAttribute("aria-label", "세션 복원");
   upload.onchange = async () => {
+    const current = request();
     try {
       const file = upload.files[0];
       if (!file || file.size > 32 * 1024 * 1024)
         throw Error("32MB 이하 JSON 필요");
-      const { session: s, data, check } = JSON.parse(await file.text());
+      const source = await file.text();
+      if (!current()) return;
+      const { session: s, data, check } = JSON.parse(source);
       if (hash(s) !== check) throw Error("세션 무결성 오류");
       const rows = restore(s, data);
       Object.assign(s, {
@@ -506,11 +579,13 @@ function performancePage() {
         mode: 6,
         score: null,
       });
-      if (s.custom) await dataset(s.uid, rows);
-      save(s);
-      performancePage();
+      for (const d of s.log) {
+        d.grade = null;
+        d.drawingStamp = drawingStamp(s, rows, d.n, d.drawings);
+      }
+      if ((await create(s, rows, current)) && current()) performancePage();
     } catch (e) {
-      fail(e);
+      if (current()) fail(e);
     }
   };
   main.append(fold("세션 JSON 복원 · 새 실습 사본으로 저장", upload));
@@ -518,7 +593,7 @@ function performancePage() {
     if (s.bad) {
       main.append(
         line(
-          el("p", "손상 또는 버전 불일치 · 원본 보존"),
+          el("p", "손상 또는 버전 불일치 · 원본 보존 " + s.reason),
           btn("원본 저장", () =>
             download("original.json", localStorage.getItem(s.bad)),
           ),
@@ -539,7 +614,7 @@ function performancePage() {
         ),
         el(
           "span",
-          (s.retry ? "복습" : "첫 시도") +
+          category(s) +
             " · " +
             (s.done
               ? s.score == null
@@ -551,17 +626,20 @@ function performancePage() {
         ),
         btn(s.done ? "복기 열기" : "계속 훈련", () => resume(s)),
         btn("세션 JSON", async () => {
+          const current = request();
           try {
+            const data = s.custom ? await dataset(s.uid) : null;
+            if (!current()) return;
             download(
               "replay.json",
               JSON.stringify({
                 session: s,
                 check: hash(s),
-                data: s.custom ? await dataset(s.uid) : null,
+                data,
               }),
             );
           } catch (e) {
-            fail(e);
+            if (current()) fail(e);
           }
         }),
       ),

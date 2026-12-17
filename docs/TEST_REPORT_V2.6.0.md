@@ -1,4 +1,5 @@
 # Market Replay Arena 검증 기록
+> 이 문서의 초기 측정은 57d50cf 기준입니다. 후속 수정, 추가 회귀 결과와 현재 제한은 [최종 안정화 보고서](FINAL_STABILIZATION_V2.6.0.md)를 참조하세요.
 
 검토 기준 main `a0d932ef69771418b50de45a2644e59521acc40e`. Linux x86_64, Node 22.14, Python 3.12, Playwright 1.58 Chromium headless shell 1208. 운영 배포 없이 loopback에서 검증했습니다.
 

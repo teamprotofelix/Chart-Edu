@@ -262,3 +262,141 @@ export const prompts = [
   ["진입 규칙 충족", "위험 규칙 충족"],
 ];
 export const question = (s, i) => prompts[s.field][i].replaceAll("N", s.window);
+
+// Each stream belongs to one immutable source. Snapshots use copy-on-append:
+// retaining an old provider must never reveal a later frame or indicator.
+export function stream(rows) {
+  let prior = null;
+  return (count) => {
+    if (!Number.isInteger(count) || count < 1 || count > rows.length)
+      throw Error("시점 오류");
+    if (prior?.count === count) return prior.view;
+    const previous = prior && prior.count < count ? prior.states : null;
+    const asOf = rows[count - 1].t + 60000,
+      raw = rows.slice(0, count);
+    const states = new Map();
+    // Hold only materialized values, never a chain of old provider closures.
+
+    function frame(tf) {
+      if (states.has(tf)) return states.get(tf).bars;
+      const old = previous?.get(tf);
+      const delta = O.aggregate(old ? raw.slice(old.count) : raw, tf, asOf);
+      let bars = delta,
+        stable = 0;
+      if (old) {
+        const last = old.bars.at(-1),
+          first = delta[0];
+        stable = old.bars.length;
+        if (first.t === last.t) {
+          stable--;
+          first.o = last.o;
+          first.h = Math.max(first.h, last.h);
+          first.l = Math.min(first.l, last.l);
+          first.v =
+            last.v === null || first.v === null ? null : last.v + first.v;
+          first.observations += last.observations;
+          first.partial =
+            first.end > asOf || first.observations !== first.expected;
+        }
+        bars = old.bars.slice(0, stable).concat(delta);
+      }
+      states.set(tf, { count, bars, stable, series: new Map() });
+      return bars;
+    }
+    function series(tf, name) {
+      const bars = frame(tf),
+        state = states.get(tf);
+      if (state.series.has(name)) return state.series.get(name).values;
+      if (!["SMA", "EMA", "WMA"].includes(name)) throw Error("지표 미지원");
+      const old = previous?.get(tf)?.series.get(name);
+      const from = old ? state.stable : 0,
+        values = old ? old.values.slice(0, from) : [];
+      // Carry the unrounded rolling sum across a partial-bar replacement.
+      const sums = old ? old.sums.slice(0, from) : [];
+      let sum = sums.at(-1) ?? 0;
+      for (let i = from; i < bars.length; i++) {
+        sum += bars[i].c;
+        if (i >= 20) sum -= bars[i - 20].c;
+        sums.push(sum);
+        if (i < 19) values.push(null);
+        else if (name === "EMA" && i >= 20)
+          values.push((2 / 21) * bars[i].c + (1 - 2 / 21) * values[i - 1]);
+        else if (name === "WMA") {
+          let weighted = 0;
+          for (let j = 0; j < 20; j++) weighted += bars[i - 19 + j].c * (j + 1);
+          values.push(weighted / 210);
+        } else values.push(sum / 20);
+      }
+      state.series.set(name, { values, sums });
+      return values;
+    }
+    const view = { raw, asOf, frame, series };
+    prior = { count, states, view };
+    return view;
+  };
+}
+
+export const objectives = [
+  "질문에 필요한 사실 한 가지를 표에서 먼저 찾으세요.",
+  "SMA20과 RSI14를 비교하고 추세와 일치하는지 판단하세요.",
+  "직전 고점과 저점을 작도하고 장중 이탈과 종가 돌파를 구분하세요.",
+  "확정 60분봉과 15분봉의 방향이 다를 때 어느 근거를 우선할지 기록하세요.",
+  "시장 구조와 전략의 충돌을 검토하고 관망 또는 무효화 기준을 위험 계획에 기록하세요.",
+];
+// Explanation is generated only in review from decision-time observations.
+export function explain(sc, index, p, f) {
+  const bars = p.frame("15").filter((b) => !b.partial),
+    b = bars.at(-1),
+    n = sc.window;
+  const prior = bars.at(-2),
+    delta = b.c - bars.at(-n - 1).c;
+  const pairs = [
+    [
+      [delta, 0],
+      [b.c, f.sma],
+    ],
+    [
+      [b.l, f.low],
+      [b.h, f.high],
+    ],
+    [
+      [b.c, f.high],
+      [b.c, f.low],
+    ],
+    [
+      [b.l, f.sma],
+      [b.c, f.sma],
+    ],
+    [
+      [b.c, b.o],
+      [b.h - Math.max(b.o, b.c), Math.abs(b.o - b.c)],
+    ],
+    [
+      [f.rsi, 50],
+      [b.v, bars.slice(-n).reduce((sum, x) => sum + x.v, 0) / n],
+    ],
+    [
+      [b.h - b.l, (f.high - f.low) / n],
+      [Math.abs(f.change) * 100, 0.4],
+    ],
+    [
+      [f.upper?.c, f.upper?.o],
+      [p.frame("60").at(-1).partial ? "미확정" : "확정"],
+    ],
+    [
+      [b.o, prior.c],
+      [f.low, b.c * 0.99],
+    ],
+    [[f.rule.entry], [f.rule.risk ?? "미설정"]],
+  ];
+  return (
+    question(sc, index) +
+    " · " +
+    pairs[sc.field][index]
+      .map((x) =>
+        typeof x === "number" ? Number(x.toPrecision(8)) : (x ?? "자료 부족"),
+      )
+      .join(" / ") +
+    " (판단 당시, 비교는 반올림 전 기준)"
+  );
+}

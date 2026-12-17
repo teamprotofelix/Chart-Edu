@@ -32,9 +32,9 @@ export function charts(root, s, onChange) {
       onChange();
     },
     "ra-d-",
+    true,
   );
-  const dataset = [];
-  draw.reset(dataset);
+
   draw.restore(s.drawings);
   const c3 = el("canvas"),
     info = el("p");
@@ -101,10 +101,11 @@ export function charts(root, s, onChange) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = "#0d2136";
       ctx.fillRect(0, 0, width, height);
-      const series = O.indicator(s.overlay, all, 20, window.ATLAS_MATH).slice(
-        first,
-        first + b.length,
-      );
+      const series = (
+        p.series
+          ? p.series(tf, s.overlay)
+          : O.indicator(s.overlay, all, 20, window.ATLAS_MATH)
+      ).slice(first, first + b.length);
       const values = series.filter(Number.isFinite);
       const min = Math.min(...b.map((x) => x.l), ...values),
         max = Math.max(...b.map((x) => x.h), ...values),
@@ -261,8 +262,7 @@ export function charts(root, s, onChange) {
       }
       p = next;
       markers = marks;
-      dataset[0] = p.raw[0];
-      dataset[1] = p.raw.at(-1);
+      draw.setRange([p.raw[0], p.raw.at(-1)]);
       paint();
     },
     get anchor() {

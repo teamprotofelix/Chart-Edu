@@ -1,5 +1,9 @@
 // One long at a time. Intent after close, next available raw minute open.
-export function intent(plan, close, at) {
+export function intent(plan, close, at, side = "long") {
+  if (side !== "long")
+    throw Error(
+      "숏 전략은 규칙 관찰 전용입니다. 가상 공매도와 매수를 지원하지 않습니다.",
+    );
   const { qty, stop, target, fee, slip } = plan;
   if (
     ![qty, stop, target, fee, slip, close].every(Number.isFinite) ||

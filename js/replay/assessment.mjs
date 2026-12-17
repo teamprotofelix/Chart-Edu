@@ -96,3 +96,43 @@ export const csvCell = (x) =>
   (/^\s*[=+@-]|^[\t\r\n]/.test(String(x)) ? "'" : "") +
   String(x).replaceAll('"', '""') +
   '"';
+
+// Exposure belongs to the shared observation, even if the learner never submitted.
+export function wasExposed(list, id, version, exclude) {
+  const group = (i) => ([20, 21, 22].includes(i) ? 20 : i);
+  return list.some(
+    (x) =>
+      !x.bad &&
+      (!exclude || x.uid !== exclude) &&
+      !x.imported &&
+      !x.custom &&
+      x.version === version &&
+      group(x.id) === group(id) &&
+      (x.mode === 0 ||
+        x.hints > 0 ||
+        x.log.length > 0 ||
+        x.max > x.start ||
+        x.done ||
+        x.events?.some((e) =>
+          ["guide", "strategy", "hint", "submit", "reveal"].includes(e.kind),
+        )),
+  );
+}
+export function record(s, kind) {
+  const events = (s.events ??= []);
+  if (events.at(-1)?.kind === kind && kind === "interrupt") return;
+  events.push({ kind, n: s.n, at: Date.now(), id: s.id, version: s.version });
+}
+export function category(s) {
+  if (s.imported) return "가져온 실습 사본 · 미채점";
+  if (s.mode === 6) return "자유 실습 · 미채점";
+  const labels = [];
+  if (s.mode === 0) labels.push("가이드 학습");
+  if (s.hints) labels.push("힌트 사용");
+  if (s.events?.some((e) => e.kind === "strategy"))
+    labels.push("전략 답안 노출");
+  if (s.retry) labels.push("재도전");
+  if (!s.done) labels.push("중단 · 이어서 가능");
+  else if (s.score == null) labels.push("사후 공개 · 미채점");
+  return labels.join(" · ") || "최초 시험";
+}

@@ -1,8 +1,15 @@
-import { provider, question, catalog, fields, generate } from "./market.mjs";
+import {
+  explain,
+  provider,
+  question,
+  catalog,
+  fields,
+  generate,
+} from "./market.mjs";
 import { position, assumptions } from "./training.mjs";
 import { charts, fmt, time } from "./chart.mjs";
 import { el, line, group, btn, link, fold, download } from "./ui.mjs";
-import { csvCell } from "./assessment.mjs";
+import { csvCell, category } from "./assessment.mjs";
 import { byId } from "../strategies/catalog.mjs";
 export function review(main, s, rows, again) {
   const sc = catalog[s.id],
@@ -28,7 +35,7 @@ export function review(main, s, rows, again) {
         " / " +
         s.name +
         " · " +
-        (s.retry ? "재도전" : "첫 시도") +
+        category(s) +
         " · 힌트 " +
         s.hints +
         "회",
@@ -125,6 +132,7 @@ export function review(main, s, rows, again) {
       ),
     );
     if (d.grade) {
+      a.append(el("p", explain(sc, d.index, provider(rows, d.n), f)));
       const answers = [
         d.trend,
         d.answer,

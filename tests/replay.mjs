@@ -9,6 +9,8 @@ import {
   provider,
   facts,
   question,
+  explain,
+  objectives,
   dayKey,
   daily,
   swing,
@@ -62,6 +64,12 @@ for (const s of catalog) {
     const p = provider(attack, n),
       f = facts(p, s, definitions[s.strategy], math);
     assert(!f.missing);
+    const explanation = explain(s, i, p, f);
+    assert(
+      objectives[s.level - 1] &&
+        explanation.startsWith(question(s, i)) &&
+        !/undefined|NaN|Infinity/.test(explanation),
+    );
     if (f.tests[i] === null) {
       assert.equal(s.field, 9);
       assert.equal(f.rule.entry, "데이터 부족");
@@ -161,7 +169,10 @@ for (const v of [
   { ...bar, t: 0 },
 ])
   assert.throws(() => fill(pos, v));
+const { fixture } = await import("./replay-fixture.mjs");
+const valid = fixture(20);
 const s = {
+  ...valid.s,
   uid: "test",
   count: 1,
   overlay: "SMA",
@@ -186,10 +197,10 @@ const s = {
 };
 advance(s, rows, rows.length);
 assert.equal(s.n, n);
-s.log.push({ n, index: 0, drawings: [], f, at: p.asOf, close: 10 });
+s.log.push(valid.d);
 advance(s, rows, rows.length);
 assert.equal(s.n, n + 120);
-assert.equal(restore(s).length, rows.length);
+assert.equal(restore(s, null, math).length, rows.length);
 assert.throws(() => restore({ ...s, hash: -1 }));
 const storage = {
   getItem(k) {

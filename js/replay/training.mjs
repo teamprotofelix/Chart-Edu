@@ -1,4 +1,14 @@
-import { catalog, modes, provider, question, facts } from "./market.mjs";
+import { record, wasExposed } from "./assessment.mjs";
+import { hash, seal, drawingStamp } from "./store.mjs";
+import { download } from "./ui.mjs";
+import {
+  catalog,
+  objectives,
+  modes,
+  stream,
+  question,
+  facts,
+} from "./market.mjs";
 import { clock, advance, intent } from "./execution.mjs";
 import { save, historyList } from "./store.mjs";
 import { assess, coach, weights, mean } from "./assessment.mjs";
@@ -31,9 +41,10 @@ export function training(main, s, rows, fail, finish, home) {
   const sc = catalog[s.id],
     mode = s.mode,
     free = mode === 6;
+  const at = stream(rows);
+  let recentKey, lastPanel, started, baseN;
   let p,
     f,
-    dirty = false,
     step = 0;
   const head = el("h3"),
     state = el("small"),
@@ -48,7 +59,7 @@ export function training(main, s, rows, fail, finish, home) {
       "차트 작도 · 첫 차트에서 그리기",
       document.querySelector("#replay-tools").content.cloneNode(true),
     );
-  tools.open = mode === 2;
+  tools.open = mode === 2 || sc.level === 3;
   const controls = line(),
     cursor = group("cursor"),
     summary = el("p"),
@@ -72,20 +83,53 @@ export function training(main, s, rows, fail, finish, home) {
         ? "재생 완료"
         : "일시정지";
   }
+  const recovery = line(
+    btn("다시 저장", () => {
+      if (persist()) {
+        fail("");
+        state.textContent = "저장 완료";
+      }
+    }),
+    btn("복구용 JSON", () =>
+      download(
+        "recovery.json",
+        JSON.stringify({
+          session: s,
+          check: hash(s),
+          data: s.custom ? rows : null,
+        }),
+      ),
+    ),
+    btn("기록 재불러오기", home),
+  );
+  recovery.hidden = true;
+  left.append(recovery);
   function persist() {
     try {
+      seal(s, rows);
       save(s);
-      dirty = false;
+      recovery.hidden = true;
+
       return true;
     } catch (e) {
       pause();
+      recovery.hidden = false;
+      state.textContent = "저장 실패";
       fail(Error("저장 실패 · " + e.message));
       return false;
     }
   }
   function update() {
-    p = provider(rows, s.n);
-    f = facts(p, sc, s.def, window.ATLAS_MATH);
+    p = at(s.n);
+    // Reuse only while both confirmed inputs and partial-state questions match.
+    const b = p.frame("15").at(-1),
+      u = p.frame("60").at(-1);
+    const key = [b.t, b.partial, u.t, u.partial].join("/");
+    if (key !== recentKey) {
+      f = facts(p, sc, s.def, window.ATLAS_MATH);
+      recentKey = key;
+    }
+
     const last = p.raw.at(-1);
     head.textContent =
       modes[mode] +
@@ -96,7 +140,12 @@ export function training(main, s, rows, fail, finish, home) {
       "봉 · 원본 종가 " +
       fmt(last.c);
     state.textContent = timer.running
-      ? "재생 중"
+      ? "재생 중 · 실측 " +
+        (
+          ((s.n - baseN) * 1000) /
+          Math.max(1, performance.now() - started)
+        ).toFixed(1) +
+        "봉/초"
       : required()
         ? "판단 대기"
         : s.n === rows.length
@@ -135,8 +184,19 @@ export function training(main, s, rows, fail, finish, home) {
     if (table.open) renderTable();
     for (const b of [play, next, jump, seek])
       b.disabled = required() || s.n === rows.length;
-    if (required()) decision();
-    else between();
+    const panel = [
+      s.log.length,
+      s.n === rows.length,
+      !!s.pos?.entry,
+      s.sell,
+    ].join("/");
+    if (required()) {
+      decision();
+      lastPanel = null;
+    } else if (panel !== lastPanel) {
+      between();
+      lastPanel = panel;
+    }
   }
   function renderTable() {
     const t = el("table"),
@@ -164,7 +224,7 @@ export function training(main, s, rows, fail, finish, home) {
   function move(n) {
     try {
       advance(s, rows, Math.min(n, rows.length));
-      dirty = true;
+
       if (required() || s.n === rows.length) pause();
       update();
       if (!timer.running || s.n % 10 === 0) persist();
@@ -184,14 +244,9 @@ export function training(main, s, rows, fail, finish, home) {
     const before = structuredClone(s);
     try {
       if (!s.retry && !s.custom)
-        s.retry = historyList().some(
-          (x) =>
-            x.uid !== s.uid &&
-            x.id === s.id &&
-            !x.custom &&
-            x.done &&
-            !x.imported,
-        );
+        s.retry = wasExposed(historyList(), s.id, s.version, s.uid);
+      record(s, "reveal");
+      s.draft = null;
       const points = s.points;
       s.points = [];
       advance(s, rows, rows.length);
@@ -201,8 +256,13 @@ export function training(main, s, rows, fail, finish, home) {
           ? mean(s.log.map((d) => d.grade.score))
           : null;
       s.done = true;
+      record(s, "complete");
       if (persist()) finish();
-      else Object.assign(s, before);
+      else {
+        Object.assign(s, before);
+        seal(s, rows);
+        update();
+      }
     } catch (e) {
       Object.assign(s, before);
       fail(e);
@@ -212,6 +272,8 @@ export function training(main, s, rows, fail, finish, home) {
       "▶ 재생",
       () => {
         if (!required()) {
+          started = performance.now();
+          baseN = s.n;
           timer.start(s.speed);
           state.textContent = "재생 중";
         }
@@ -274,6 +336,9 @@ export function training(main, s, rows, fail, finish, home) {
         s.trades = [];
         s.pos = null;
         s.sell = false;
+        delete s.sellAt;
+        price = rows[s.n - 1].c;
+        tools.querySelector("input[data-level]").value = price;
         s.drawings = [];
         s.draft = null;
         chart.draw.restore([]);
@@ -342,14 +407,16 @@ export function training(main, s, rows, fail, finish, home) {
       btn("집중 전환", () => desk.classList.toggle("focus")),
     );
   }
+  tools.querySelector("input:not([id])").dataset.level = "1";
   if (s.count === 1) s.layout = "단일";
   if (mode !== 1)
     coachBox.append(
       btn("다음 질문", () => {
         step++;
         s.hints++;
+        record(s, "hint");
+        if (!persist()) return;
         feedback.textContent = coach(f, mode, step);
-        persist();
       }),
     );
   left.append(
@@ -365,7 +432,6 @@ export function training(main, s, rows, fail, finish, home) {
     table,
   );
   const chart = charts(left, s, () => {
-    dirty = true;
     persist();
   });
   const choices = ["선택", "예", "아니요", "자료 부족"];
@@ -391,7 +457,7 @@ export function training(main, s, rows, fail, finish, home) {
     s.draft = d;
     const set = (k, v) => {
       d[k] = v;
-      dirty = true;
+
       confirmBox.replaceChildren();
     };
     const pick = (label, k, opts = choices) =>
@@ -416,10 +482,22 @@ export function training(main, s, rows, fail, finish, home) {
       ),
     );
     if (mode === 4) strategy.open = true;
+    const short = s.def.side === "short";
+    if (short) strategy.open = true;
+    strategy.prepend(
+      el(
+        "p",
+        short
+          ? "숏 전략 · 규칙 관찰 전용. 가상 공매도와 매수 체결은 지원하지 않습니다."
+          : "롱 전략 · 가상 매수 지원",
+      ),
+    );
     if (mode !== 1)
       strategy.append(
         btn("조건 평가 보기 · 학습 전환", () => {
           s.hints++;
+          record(s, "strategy");
+          if (!persist()) return;
           strategy.append(
             el(
               "p",
@@ -433,7 +511,6 @@ export function training(main, s, rows, fail, finish, home) {
                 (f.rule.invalidation ?? "—"),
             ),
           );
-          persist();
         }),
       );
     const risk = fold(
@@ -447,11 +524,24 @@ export function training(main, s, rows, fail, finish, home) {
       ),
       el("small", assumptions),
     );
-    risk.open = mode === 5 || sc.field === 8;
+    risk.open = mode === 5 || sc.field === 8 || sc.level === 5;
     const confirmBox = group("strip");
     function preview() {
       try {
-        if (d.action === "가상 매수") intent(d, close, p.asOf);
+        if (d.action === "가상 매수") intent(d, close, p.asOf, s.def.side);
+        if (
+          !Number.isInteger(d.qty) ||
+          d.qty < 1 ||
+          d.qty > 1e6 ||
+          d.stop <= 0 ||
+          d.target <= 0 ||
+          d.target > 1e12 ||
+          d.fee < 0 ||
+          d.fee > 500 ||
+          d.slip < 0 ||
+          d.slip > 500
+        )
+          throw Error("수량, 가격, 비용 범위를 확인하세요.");
         if (
           !Number.isInteger(d.confidence) ||
           d.confidence < 0 ||
@@ -498,7 +588,9 @@ export function training(main, s, rows, fail, finish, home) {
                 overlay: s.overlay,
               });
               snap.grade = assess(f, snap, s.log.at(-1), mode);
+              snap.drawingStamp = drawingStamp(s, rows, s.n, snap.drawings);
               s.log.push(snap);
+              record(s, "submit");
               if (d.action === "가상 매수")
                 s.pos = intent(
                   {
@@ -510,6 +602,7 @@ export function training(main, s, rows, fail, finish, home) {
                   },
                   close,
                   p.asOf,
+                  s.def.side,
                 );
               if (d.action === "가상 청산") s.sell = true;
               s.draft = null;
@@ -529,6 +622,7 @@ export function training(main, s, rows, fail, finish, home) {
       el("h3", prompt),
       hints,
     );
+    if (!free) aside.append(el("p", objectives[sc.level - 1]));
     if (mode === 2)
       aside.append(
         el(
@@ -588,7 +682,11 @@ export function training(main, s, rows, fail, finish, home) {
       pick(
         "결정",
         "action",
-        s.pos ? ["관망", "유지", "가상 청산"] : ["관망", "가상 매수"],
+        short
+          ? ["관망"]
+          : s.pos
+            ? ["관망", "유지", "가상 청산"]
+            : ["관망", "가상 매수"],
       ),
       input("추가 확인·무효화 조건", "text", d.condition, (v) =>
         set("condition", v),
@@ -647,13 +745,19 @@ export function training(main, s, rows, fail, finish, home) {
   }
   function stop() {
     pause();
-    if (dirty && !s.done) persist();
+    if (!s.done) {
+      record(s, "interrupt");
+      persist();
+    }
   }
   function visibility() {
     if (document.hidden) stop();
   }
   document.addEventListener("visibilitychange", visibility);
   window.addEventListener("pagehide", stop);
+  for (const d of s.log)
+    if (d.drawingStamp == null)
+      d.drawingStamp = drawingStamp(s, rows, d.n, d.drawings);
   settings();
   update();
   return () => {
