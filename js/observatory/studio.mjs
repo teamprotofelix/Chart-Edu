@@ -64,3 +64,6 @@ $('scale').onchange=()=>render();$('cross').onchange=()=>{cross=null;render();};
  $('dataset-delete').onclick=async()=>{if(!confirm('기기에 저장한 시장 데이터셋을 삭제합니까?'))return;try{await datasetOperation('delete');$('dataset-status').textContent='저장 데이터셋 삭제 완료';}catch(e){$('dataset-status').textContent=e.message;}};
  const observer=new ResizeObserver(()=>render());observer.observe(canv);
 new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});render();
+
+// Strategy library sends the exact deterministic teaching dataset, not a live signal.
+document.addEventListener('atlas-strategy-preset',e=>{try{const p=e.detail;if(!p||!['15','D'].includes(p.frame)||!O.indicators.includes(p.indicator))throw Error('전략 프리셋 오류');const daily=p.frame==='D',next=daily?O.dailySeries(p.scenario,p.seed,1):O.synthetic(p.scenario,p.seed,5);$('scenario').value=String(p.scenario);$('seed').value=String(p.seed);$('dataset-kind').value=daily?'daily':'minute';$('frame').value=p.frame;$('indicator').value=p.indicator;rows=next;source='전략 교육용 합성 데이터 · seed '+p.seed;reset();}catch(e){$('status').textContent=e.message;}});

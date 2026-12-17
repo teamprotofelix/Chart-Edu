@@ -35,6 +35,7 @@ jobs:
       - run: node tests/observatory-import.mjs
       - run: node tests/observatory-daily.mjs
       - run: node tests/observatory-training.mjs
+      - run: node tests/strategies.mjs
   browser:
     name: Chromium integration
     runs-on: ubuntu-24.04
@@ -65,3 +66,5 @@ jobs:
           python tests/browser.py http://127.0.0.1:8081/Chart-Edu/
           python tests/observatory_browser.py http://127.0.0.1:8080/
           python tests/observatory_browser.py http://127.0.0.1:8081/Chart-Edu/
+          python tests/strategies_browser.py http://127.0.0.1:8080/
+          python tests/strategies_browser.py http://127.0.0.1:8081/Chart-Edu/
