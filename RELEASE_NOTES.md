@@ -58,3 +58,15 @@
 - Manual CI and local checks. See verification report for unresolved runtime checks.
 
 Observatory draft 2: adds drawing tools with data coordinates and JSON export/import; browser acceptance pending.
+
+## v2.6.0 · Market Replay Arena (Draft)
+
+102개 합성 경로, 10개 분야, 6개 훈련 모드와 자유 실습을 추가했습니다. 15분봉 기준 판단을 기록하고 그때의 작도와 이후 가격을 별도로 확인할 수 있습니다. Strategy Builder 규칙을 시작 시 복사합니다. 기존 학습 백업과 훈련 세션 백업은 별개입니다. [검증 범위](docs/TEST_REPORT_V2.6.0.md)를 확인하세요.
+
+### PR #5 안정화
+
+- 리플레이의 작도를 세션별로 격리했습니다. 되감으면 편집 기록과 가상 거래를 지웁니다.
+- 힌트 및 조건 공개 후 중단한 기록을 최초 시험과 분리합니다. 백업으로 가져온 실습은 성적에 포함하지 않습니다.
+- 손상된 전략과 판단 이력을 화면 표시 전에 거부합니다. 저장 실패 시 다시 저장하거나 복구용 JSON을 받을 수 있습니다.
+- 숏 전략은 관찰 전용으로 표시하고 가상 매수를 제한했습니다.
+- 시간봉과 이동평균을 증분 갱신하고 재생 중 초당 실제 진행 봉 수를 표시합니다. 새 오프라인 캐시는 모든 기존 앱 창이 닫힌 뒤 활성화됩니다.

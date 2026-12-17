@@ -1,0 +1,295 @@
+.hero-mini .arena-open {
+  color: #ffdc95;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+html:has(#replay[open]) {
+  overflow: hidden;
+}
+#replay {
+  --obs-bg: var(--card);
+  --obs-fg: var(--ink);
+  --paper: #f0f4f8;
+  --card: white;
+  --ink: #102945;
+  --muted: #455e76;
+  --rule: #c3d0dc;
+  --accent: #82570d;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    15px/1.55 system-ui,
+    sans-serif;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+html[data-theme="dark"] #replay {
+  --paper: #071625;
+  --card: #10263b;
+  --ink: #edf5fc;
+  --muted: #bdcede;
+  --rule: #375069;
+  --accent: #f5ca79;
+}
+#replay * {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#replay [hidden] {
+  display: none !important;
+}
+#replay .shell {
+  max-width: 1600px;
+  margin: auto;
+  padding: clamp(10px, 2vw, 32px);
+}
+#replay .line {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#replay .mast {
+  background: #0c2036;
+  color: white;
+  padding: 12px 3%;
+  justify-content: space-between;
+  border-bottom: 1px solid #39516a;
+}
+#replay .mast strong,
+#replay .banner small {
+  letter-spacing: 2px;
+  color: #ffda8c;
+}
+#replay .mast button {
+  background: transparent;
+  color: white;
+  border-color: #44617a;
+}
+#replay .banner {
+  padding: clamp(22px, 4vw, 66px);
+  border-radius: 18px;
+  color: white;
+  background:
+    linear-gradient(90deg, #0b2039 12%, #0e2545dc 49%, #10243c11),
+    url("../assets/observatory-hero.webp") center/cover;
+  margin-bottom: 20px;
+}
+#replay .banner h2 {
+  font-size: clamp(26px, 4vw, 60px);
+  letter-spacing: -0.05em;
+  color: white;
+  line-height: 1.15;
+  margin: 14px 0;
+}
+#replay :is(h3, h4, p) {
+  color: inherit;
+  margin: 8px 0 12px;
+}
+#replay h3 {
+  font-size: 20px;
+}
+#replay :is(button, select, input, textarea, a) {
+  font: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 8px 12px;
+}
+#replay :is(button, a, summary) {
+  cursor: pointer;
+  font-weight: 650;
+}
+#replay button:hover {
+  border-color: var(--accent);
+}
+#replay :focus-visible {
+  outline: 3px solid #258fd2;
+  outline-offset: 2px;
+}
+#replay button:disabled {
+  opacity: 0.54;
+  cursor: default;
+}
+#replay .primary {
+  background: #f5c86f;
+  color: #112740;
+  border-color: #e9bc64;
+}
+#replay :is(article, aside, details, .strip) {
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 15px;
+  margin: 10px 0;
+}
+#replay .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 12px;
+}
+#replay .cards article {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+#replay small,
+#replay label {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+#replay label {
+  display: grid;
+  gap: 4px;
+}
+#replay .cards small,
+#replay summary,
+#replay .gold {
+  color: var(--accent);
+}
+#replay .desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 28%);
+  gap: 18px;
+}
+#replay .desk.focus {
+  display: block;
+}
+#replay .focus aside {
+  display: none;
+}
+#replay aside {
+  max-height: calc(100dvh - 115px);
+  overflow: auto;
+  position: sticky;
+  top: 8px;
+  align-self: start;
+}
+#replay aside label {
+  margin: 9px 0;
+}
+#replay .panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#replay .panes > div {
+  background: #0d2136;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#replay .panes > div:first-child:has(+ [hidden]),
+#replay .panes.stack > div {
+  grid-column: 1/-1;
+}
+#replay .panes small {
+  display: block;
+  padding: 8px 12px;
+  color: #ffdd93;
+}
+#replay canvas {
+  display: block;
+  width: 100%;
+  height: 320px;
+  touch-action: none;
+}
+#replay .cursor {
+  font: 13px/1.6 monospace;
+  padding: 6px;
+}
+#replay input[type="number"] {
+  width: 9em;
+}
+#replay .coach {
+  border-left: 4px solid #d8a442;
+}
+#replay .alert:not(:empty) {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #ffebbb;
+  color: #69350b;
+  padding: 10px;
+}
+#replay .scroll {
+  overflow: auto;
+  max-height: 260px;
+}
+#replay table {
+  width: 100%;
+  white-space: nowrap;
+}
+#replay td,
+#replay th {
+  text-align: right;
+  padding: 4px;
+}
+#replay progress {
+  width: 100%;
+  accent-color: #16837c;
+}
+@media (max-width: 900px) {
+  #replay .desk {
+    display: block;
+  }
+  #replay aside {
+    max-height: none;
+    position: static;
+  }
+  #replay .mast {
+    gap: 4px;
+  }
+  #replay .mast button {
+    font-size: 13px;
+    padding: 6px;
+  }
+  #replay .deck {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }
+}
+@media (max-width: 620px) {
+  #replay .panes {
+    display: block;
+  }
+  #replay .panes > div {
+    margin-bottom: 6px;
+  }
+  #replay .banner {
+    background-position: 70% center;
+  }
+  #replay :is(article, aside, details, .strip) {
+    padding: 10px;
+  }
+  #replay .deck button {
+    padding: 6px;
+  }
+}
+@media print {
+  body:has(#replay[open]) > :not(#replay),
+  #replay :is(.mast, button, select, input, details) {
+    display: none !important;
+  }
+  html:has(#replay[open]),
+  #replay[open] {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+}

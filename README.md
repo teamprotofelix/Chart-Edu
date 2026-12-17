@@ -260,3 +260,15 @@ Optional full browser gate: install Python Playwright and its Chromium browser, 
 
 ## v2.3.0 Expanded Investment Academy — draft candidate
 The feature branch adds 100 lessons (180 total), 120 glossary entries (200 total), six course groups, course assessments and six financial experiments. The existing 80-lesson release information above remains the baseline description until verification and release. See [draft test report](docs/TEST_REPORT_V2.3.0.md) for limitations.
+
+## v2.6.0 Market Replay Arena 검토판
+
+홈의 **실전 훈련소** 또는 `#/replay`에서 엽니다. 기존 실험실과 문제은행은 그대로 사용할 수 있습니다. 합성 차트의 시점을 제한해 두 차례 판단을 기록하고 나서 사후 경로를 확인합니다. 저장은 현재 브라우저에 한정됩니다.
+
+- [훈련 방법과 한계](docs/MARKET_REPLAY.md) · [사례 목록](docs/SCENARIO_CATALOG.md)
+- [시점 격리](docs/FUTURE_DATA_ISOLATION.md) · [채점](docs/ASSESSMENT_RUBRIC.md) · [교육용 체결](docs/EDUCATIONAL_EXECUTION_MODEL.md)
+- [개발 및 검증 기록](docs/TEST_REPORT_V2.6.0.md)
+
+### v2.6.0 안정화 검토
+
+같은 과거를 공유하는 사례까지 힌트·답안 노출을 구분하며, 세션 복원 시 판단·작도·거래·점수를 다시 검증합니다. 숏 가정은 관찰 전용입니다. 파일 처리와 브라우저별 회귀 절차, 전체 계산 대비 증분 성능은 [최종 안정화 보고서](docs/FINAL_STABILIZATION_V2.6.0.md)에 기록했습니다.

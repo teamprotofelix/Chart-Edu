@@ -4,7 +4,7 @@ export const rooms = Object.freeze([
   {id:"observatory",title:"차트 분석 관측소",en:"Chart Observatory",target:"observatory",links:[["고급 관측소","observatory"],["차트 실습","laboratory"],["캔들 도감","patterns"]],state:"available",description:"가상 시장과 보조지표를 관찰합니다."},
   {id:"strategies",title:"투자기법 도서관",en:"Strategy Library",target:"room-strategies",links:[["관련 레슨","curriculum"]],lessonIds:[14,17,20,29,69,70,77],state:"partial",description:"전략 도서관 개발판: 전략 가설, 합성 차트, 비교 및 조건 설계 실습을 제공합니다."},
   {id:"strategy-lab",title:"전략 검증 실험실",en:"Strategy Laboratory",target:"room-strategy-lab",links:[["관련 레슨","curriculum"]],lessonIds:[40,67,79,80],state:"partial",description:"백테스트와 기대값의 교육 개념을 학습합니다. 실행 엔진은 v2.7.0 예정입니다."},
-  {id:"replay",title:"실전 차트 훈련소",en:"Market Replay",target:"dojo",links:[["차트 리플레이","laboratory"],["캔들 문제","dojo"],["챌린지","challenge"]],state:"available",description:"기존 차트 리플레이와 퀴즈로 연습합니다."},
+  {id:"replay",title:"실전 차트 훈련소",en:"Market Replay",target:"dojo",links:[["차트 리플레이","laboratory"],["캔들 문제","dojo"],["챌린지","challenge"]],state:"available",description:"미래를 가린 차트에서 판단하고 복기합니다."},
   {id:"trading",title:"모의투자 거래소",en:"Virtual Trading Exchange",target:"room-trading",links:[],state:"planned",description:"v2.8.0 개발 예정입니다. 주문·체결·계좌 기능은 제공하지 않습니다."},
   {id:"risk",title:"위험관리 연구소",en:"Risk Intelligence",target:"products",links:[["금융 계산기","products"]],state:"available",description:"기존 금융상품 계산과 위험 교육을 이용합니다."},
   {id:"my-academy",title:"나의 투자 아카데미",en:"My Academy",target:"room-my-academy",links:[["이어서 학습","curriculum"],["오답 훈련","dojo"]],state:"partial",description:"기존 브라우저 학습 진도를 확인하고 기록을 백업·복원합니다."}
