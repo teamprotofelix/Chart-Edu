@@ -75,6 +75,7 @@ with sync_playwright() as pw:
         choose('훈련 모드','블라인드')
         r.locator('.cards article').nth(index).get_by_role('button').click()
         canvas=r.locator('.panes canvas').first
+        expect(canvas).to_be_visible()
         page.wait_for_function("document.querySelector('#replay canvas').width>300")
         twins.append((canvas.evaluate('c=>c.toDataURL()'),r.locator('.desk').inner_text()))
         click('훈련소')
