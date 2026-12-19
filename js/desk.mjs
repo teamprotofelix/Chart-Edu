@@ -1,4 +1,4 @@
-import {classroom} from './classroom.mjs'
+import {classroom,overview} from './classroom.mjs'
 import {resolveRoute} from './foundation/foundation.mjs'
 import {strategies} from './strategies/catalog.mjs'
 import {preset,caseRows,otherCases} from './strategies/cases.mjs'
@@ -10,7 +10,7 @@ const all=[strategies.map(s=>({title:s.title.ko,sub:s.title.en,s})),lessons.map(
 let type=0,page=0,current=all[0][0],pair=null,step=0,choosing=false,answer=null
 
 root.innerHTML=`
-<nav class="dbtop" aria-label="학습 메뉴"><strong class="wordmark">CHART ATLAS</strong><a href="#home">입문</a><a href="#study">레슨</a><a href="#desk">전략</a><a href="#words">용어</a><a href="#tools">실습 도구</a><a class="arena-open" href="#/replay">실전 훈련</a></nav>
+<nav class="dbtop" aria-label="학습 메뉴"><strong class="wordmark">CHART ATLAS</strong><a href="#home">학습 홈</a><a href="#study">레슨</a><a href="#desk">전략</a><a href="#words">용어</a><a href="#tools">실습 도구</a><a class="arena-open" href="#/replay">실전 훈련</a></nav>
 <div id="classroom"></div>
 <div class="dbwork">
 <aside><div class="dbrow"><strong id="dbpick">학습 카드</strong><b></b><button id="dbclose">닫기 ×</button></div>
@@ -51,6 +51,7 @@ function list(){
  }))
  const cards=items.slice(page*size,(page+1)*size).map(x=>{
   const n=button('',()=>{
+   if(!choosing&&location.hash.startsWith('#read-')&&current!==x){location.hash='read-'+(type===3?2:type)+'-'+all[type===3?2:type].indexOf(x);return}
    if(choosing)pair=x
    else {current=x;pair=null}
    step=type===3?1:0;answer=null;close();render()
@@ -214,8 +215,11 @@ const pages=['#desk','#study','#words','#review']
 let last=''
 function route(){
  const h=location.hash||'#home'
- const home=['#home','#/','#main','#tools'].includes(h)||/^#practice-[0-3]$/.test(h)
- const tab=pages.indexOf(h)
+ const landing=['#home','#/','#main'].includes(h)||/^#topic-[0-7]$/.test(h)
+ const home=landing||['#tools','#candles'].includes(h)||/^#practice-[0-3]$/.test(h)
+ const path=/^#read-([012])-(\d+)$/.exec(h)
+ const picked=path&&all[path[1]][path[2]]
+ const tab=picked?Number(path[1]):pages.indexOf(h)
  const active=home||tab>=0
  const html=document.documentElement
  html.classList.toggle('desk-active',active)
@@ -226,15 +230,18 @@ function route(){
  $('#classroom').hidden=!home
  for(const a of root.querySelectorAll('.dbtop a'))a.setAttribute('aria-current',a.hash===h?'page':'false')
  for(const el of document.querySelectorAll('.open-room'))el.classList.remove('open-room')
- if(home)classroom($('#classroom'),h)
+ $('#classroom').scrollTop=0
+ if(landing)overview($('#classroom'),h,all)
+ else if(home)classroom($('#classroom'),h)
  else if(tab>=0){
-  if(h!==last||type!==tab){
+  if(picked||h!==last||type!==tab){
    type=tab;step=tab===3?1:0;pair=null;answer=null;page=0;search.value=''
-   current=tab===3?all[2].find(x=>favorites().includes(x.title))||all[2][0]:all[tab][0]
+   current=picked||(tab===3?all[2].find(x=>favorites().includes(x.title))||all[2][0]:all[tab][0])
    close()
   }
+  if(picked)page=Math.floor(Number(path[2])/Math.max(1,Math.min(8,Math.floor($('#dblist').clientHeight/68))))
   list();render()
-  if(h!==last&&$('#dbopen').offsetWidth)open()
+  if(!picked&&$('#dbopen').offsetWidth)open()
   last=h
  }else{
   const r=resolveRoute(h)

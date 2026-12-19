@@ -10,6 +10,20 @@ with sync_playwright() as w:
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.goto(sys.argv[1])
         p.goto(sys.argv[1]+"#home")
+        p.wait_for_selector(".topics a")
+        assert p.locator(".topics a").count()==8
+        assert not p.locator(".choices").count()
+        for i in range(8):
+            p.tap(f".topics a[href='#topic-{i}']")
+            p.wait_for_selector(".results a")
+            p.tap(".introline a")
+            p.wait_for_selector(".topics:not(.results) a")
+        p.fill(".overview input","배당금")
+        p.locator(".results a").first.tap()
+        assert p.inner_text("#dbsheet h2")=="배당금"
+        p.tap(".dbtop a[href='#home']")
+        p.tap(".topics a[href='#topic-1']")
+        p.tap(".results a[href='#candles']")
         for i,answer in enumerate([1,0,2,1]):
             if i==0: p.tap("a[href='#practice-0']")
             p.locator(".choices button").nth((answer+1)%3).tap()
@@ -43,13 +57,13 @@ with sync_playwright() as w:
         p.locator('#dbsheet button').first.tap()
         p.wait_for_selector('#dbsheet .dbnote')
         p.tap('#deskbook a:not(.wordmark)[href="#home"]')
-        p.wait_for_selector(".goals")
+        p.wait_for_selector(".topics")
         assert not p.is_visible("#glossary-grid")
         p.tap(".dbtop a[href='#tools']")
         p.tap(".tools a[href='#observatory']")
         p.wait_for_selector("#obs-canvas")
         p.tap("#deskback")
-        p.wait_for_selector(".goals")
+        p.wait_for_selector(".topics")
         assert not errors, errors
         p.close()
     browser.close()

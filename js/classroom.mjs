@@ -69,3 +69,64 @@ export function classroom(host,hash){
   choices.children[j]?.click()
  }
 }
+
+// Card links use the canonical catalogue indexes. The reader consumes the same arrays.
+const icons=[
+ 'M3 5Q8 3 12 7Q16 3 21 5V20Q16 18 12 21Q8 18 3 20ZM12 7V21',
+ 'M6 3V8M6 16V21M3 8H9V16H3ZM17 2V5M14 5H20V13H14ZM17 13V19',
+ 'M3 3V21H21M6 15L11 10L14 13L21 5M16 5H21V10',
+ 'M12 2L22 7L12 12L2 7ZM2 12L12 17L22 12M2 17L12 22L22 17',
+ 'M4 7A10 10 0 1 1 3 15M4 2V8H10M10 8L16 12L10 16Z',
+ 'M2 9L12 3L22 9ZM5 12V18M12 12V18M19 12V18M2 21H22',
+ 'M12 2L21 6V11Q21 18 12 22Q3 18 3 11V6ZM8 12L11 15L16 9',
+ 'M3 4H16V20H3ZM7 8H12M7 12H11M19 5H22M19 10H22M19 15H22'
+]
+export function overview(host,hash,catalog){
+ const [strategies,lessons,terms]=catalog.map((group,t)=>group.map((x,i)=>[x.title,x.sub,'#read-'+t+'-'+i]))
+ const select=re=>lessons.filter(([,category])=>re.test(category))
+ const sections=[
+  ['투자 기초와 과정','기초부터 단계별 평가까지',[tools[8],...select(/기초/),['전체 레슨','난이도별로 찾기','#curriculum']]],
+  ['차트 읽는 법','캔들 · 패턴 · 가격 구조',[['캔들 입문 실습','네 가지 차트 문제 풀기','#candles'],tools[2],tools[3],...select(/캔들|패턴|구조/)]],
+  ['차트 분석과 작도','추세선 · 시간봉 · 지표',[tools[0],tools[1],...select(/모멘텀|수급|기술지표|전문가/)]],
+  ['투자 전략',strategies.length+'개 전략과 실패 사례',[tools[4],...strategies,...select(/투자전략/)]],
+  ['실전 훈련','리플레이 · 가상 매매',[['시장 리플레이','미래를 가리고 직접 판단하기','#/replay'],tools[5],tools[3]]],
+  ['기업과 금융상품','기업 가치 · ETF · 파생상품',[tools[6],...select(/상품|기업/)]],
+  ['위험관리','손익 · 투자 비중 · 퀀트',[tools[7],...select(/리스크|위험/)]],
+  ['금융 용어',terms.length+'개 개념과 복습',[['저장한 용어','뜻을 가리고 복습하기','#review'],...terms]]
+ ]
+ const group=sections.find((_,i)=>hash==='#topic-'+i)
+ const pool=group?group[2]:[...lessons,...strategies,...terms,...new Map(sections.flatMap(s=>s[2]).filter(x=>!x[2].startsWith('#read')).map(x=>[x[2],x])).values()]
+ host.hidden=false
+ host.innerHTML=`<div class="overview">
+ <div class="introline"><h1>${group?group[0]:'무엇을 공부할까요?'}</h1>
+ <a href="${group?'#home':'#/my-academy'}">${group?'← 전체 분야':'내 학습 기록 ↗'}</a></div>
+ <input type="search" aria-label="자료 검색" placeholder="${group?'이 분야에서 검색':'레슨 '+lessons.length+' · 전략 '+strategies.length+' · 용어 '+terms.length+' 검색'}">
+ <div class="topics"></div><div class="turn"><button>← 이전</button><output aria-live="polite"></output><button>다음 →</button></div></div>`
+ const grid=host.querySelector('.topics'),input=host.querySelector('input'),bar=host.querySelector('.turn')
+ const [prev,next]=bar.querySelectorAll('button')
+ let page=0
+ function show(){
+  const q=input.value.trim().toLowerCase(),landing=!group&&!q
+  const items=landing?sections:pool.filter(([t,d])=>(t+' '+d).toLowerCase().includes(q))
+  if(q)items.sort((a,b)=>Number(b[0].toLowerCase()===q)-Number(a[0].toLowerCase()===q))
+  const size=landing?8:6,total=Math.ceil(items.length/size)
+  bar.hidden=total<2
+  prev.disabled=page===0;next.disabled=page+1>=total
+  bar.querySelector('output').textContent=items.length+'개 · '+(page+1)+' / '+total
+  grid.classList.toggle('results',!landing)
+  grid.replaceChildren()
+  if(!items.length)grid.textContent='검색 결과가 없습니다. 다른 단어를 입력하세요.'
+  items.slice(page*size,(page+1)*size).forEach(([title,desc,url],i)=>{
+   const card=document.createElement('a')
+   card.href=landing?'#topic-'+i:url
+   if(landing)card.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>`
+   const name=document.createElement('strong'),summary=document.createElement('span')
+   name.textContent=title
+   summary.textContent=(!landing&&!group&&url.startsWith('#read')?['전략','레슨','용어'][+url[6]]+' · ':'')+desc
+   card.append(name,summary);grid.append(card)
+  })
+ }
+ input.oninput=()=>{page=0;show()}
+ prev.onclick=()=>{page--;show()};next.onclick=()=>{page++;show()}
+ show()
+}
