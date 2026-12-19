@@ -15,7 +15,7 @@ with sync_playwright() as p:
     page = context.new_page()
     errors=[]
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(base)
+    page.goto(base+"#home")
     expect(page.locator("#academy-rooms > .foundation-grid > .foundation-card")).to_have_count(8)
     expect(page.locator("#lessons-grid button[data-lesson]")).to_have_count(180)
     assert page.evaluate("window.ATLAS_ACADEMY.bank.length")==75
