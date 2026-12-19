@@ -3,13 +3,34 @@ from playwright.sync_api import sync_playwright
 
 with sync_playwright() as w:
     browser = w.chromium.launch()
+    # Check the response before any module runs, including stale bookmarks.
+    for suffix in ("", "#home", "#desk"):
+        cold = browser.new_page(java_script_enabled=False)
+        cold.goto(sys.argv[1]+suffix)
+        assert cold.locator('#home .topics a:visible').count()==8
+        assert not cold.is_visible("#main")
+        cold.close()
     for width, height in [(320,568),(390,844),(1366,768)]:
         p = browser.new_page(viewport=dict(width=width,height=height),has_touch=True)
         p.set_default_timeout(4000)
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.goto(sys.argv[1])
-        p.goto(sys.argv[1]+"#home")
+        for suffix in ("#desk","#home"):
+            p.goto(sys.argv[1]+suffix)
+            p.reload()
+            p.wait_for_selector(".topics a")
+            assert p.locator('#home .topics a:visible').count()==8
+            assert not p.is_visible('#dbsheet')
+            assert p.eval_on_selector('#classroom','n=>n.scrollHeight<=n.clientHeight+1')
+        p.evaluate('navigator.serviceWorker.ready')
+        p.wait_for_function('!!navigator.serviceWorker.controller')
+        p.context.set_offline(True)
+        p.goto(sys.argv[1]+"#desk")
+        p.reload()
+        p.wait_for_selector(".topics a")
+        assert not p.is_visible('#dbsheet')
+        p.context.set_offline(False)
         p.wait_for_selector(".topics a")
         assert p.locator(".topics a").count()==8
         assert not p.locator(".choices").count()
@@ -30,8 +51,8 @@ with sync_playwright() as w:
             assert not p.locator(".onward a").count()
             p.locator(".choices button").nth(answer).tap()
             if i<3: p.tap(".onward a")
-        p.tap(".dbtop a[href='#desk']")
-        if width<900: p.locator(".dbitem").first.tap()
+        p.tap(".dbtop a[href='#topic-3']")
+        p.tap(".results a[href='#read-0-0']")
         p.wait_for_selector('#deskbook canvas')
         assert p.eval_on_selector('#deskbook','n=>n.scrollWidth<=innerWidth && n.scrollHeight<=innerHeight')
         p.tap('#dbcompare')
@@ -44,7 +65,7 @@ with sync_playwright() as w:
                 p.tap('#dbopen')
             p.locator('#dbtabs button',has_text=tab).tap()
             if tab=='용어':
-                p.fill('#deskbook input','배당금')
+                p.fill('#deskbook aside input','배당금')
             p.locator('.dbitem').first.tap()
             if tab=='용어':
                 p.locator('#dbsheet button',has_text='복습에 저장').tap()

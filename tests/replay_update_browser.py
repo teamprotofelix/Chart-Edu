@@ -31,9 +31,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),Server) as http, sync_playwright() as p
     p.locator('#replay').get_by_text('훈련 시작',exact=True).first.click()
     expect(p.locator('#replay aside')).to_be_visible()
     key=p.evaluate("Object.keys(localStorage).find(k=>k.startsWith('chart-atlas.replay.1.'))")
+    assert p.eval_on_selector("#home-update","n=>n.hidden")
     Server.old=False
     p.evaluate('async()=>{const r=await navigator.serviceWorker.ready;await r.update()}')
     p.wait_for_function('async()=>!!(await navigator.serviceWorker.getRegistration()).waiting')
+    p.wait_for_function("!document.getElementById('home-update').hidden")
     p.close()
     p=context.new_page()
     p.goto(base)

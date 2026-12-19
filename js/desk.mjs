@@ -7,18 +7,16 @@ const root=document.querySelector('#deskbook'), back=document.querySelector('#de
 const {lessons,glossary,glossaryMeta}=window.ATLAS_DATA
 const types=['전략','레슨','용어','복습']
 const all=[strategies.map(s=>({title:s.title.ko,sub:s.title.en,s})),lessons.map(l=>({title:l.title,sub:l.category,l})),glossary.map(([title,sub,desc])=>({title,sub,desc}))]
-let type=0,page=0,current=all[0][0],pair=null,step=0,choosing=false,answer=null
+let type=0,page=0,current=null,pair=null,step=0,choosing=false,answer=null
 
-root.innerHTML=`
-<nav class="dbtop" aria-label="학습 메뉴"><strong class="wordmark">CHART ATLAS</strong><a href="#home">학습 홈</a><a href="#study">레슨</a><a href="#desk">전략</a><a href="#words">용어</a><a href="#tools">실습 도구</a><a class="arena-open" href="#/replay">실전 훈련</a></nav>
-<div id="classroom"></div>
-<div class="dbwork">
+root.insertAdjacentHTML('beforeend',`
+<div class="dbwork" hidden>
 <aside><div class="dbrow"><strong id="dbpick">학습 카드</strong><b></b><button id="dbclose">닫기 ×</button></div>
 <div id="dbtabs"></div><input type="search" aria-label="학습 카드 검색" placeholder="이름으로 검색">
 <div id="dblist"></div><div class="dbrow"><button id="dbprev" aria-label="이전 카드 목록">‹</button><output></output><button id="dbnext" aria-label="다음 카드 목록">›</button></div></aside>
 <div class="dbstage"><div class="dbrow"><button id="dbopen">목록 찾기</button><small id="dbwhere"></small><b></b><button id="dbcompare"></button></div>
-<div id="dbsheet"></div><div class="dbrow" id="dbfoot"></div></div></div>`
-const $=q=>root.querySelector(q), search=$('input')
+<div id="dbsheet"></div><div class="dbrow" id="dbfoot"></div></div></div>`)
+const $=q=>root.querySelector(q), search=$('aside input')
 function node(tag,label,cls=''){
  const n=document.createElement(tag)
  n.textContent=label
@@ -83,7 +81,7 @@ $('#dbclose').onclick=()=>{close();render()}
 $('#dbprev').onclick=()=>{page--;list()}
 $('#dbnext').onclick=()=>{page++;list()}
 search.oninput=()=>{page=0;list()}
-root.onkeydown=e=>{if(e.key==='Escape'){close();render()}}
+root.onkeydown=e=>{if(current&&!$('.dbwork').hidden&&e.key==='Escape'){close();render()}}
 new ResizeObserver(list).observe($('#dblist'))
 
 function graph(box,s){
@@ -211,11 +209,11 @@ function render(){
  const next=stages[step+1]
  foot.append(button(next?next+' →':'다른 카드 고르기',()=>{if(next){step++;render()}else open()},'dbprimary'))
 }
-const pages=['#desk','#study','#words','#review']
+const pages=[null,'#study','#words','#review']
 let last=''
 function route(){
- const h=location.hash||'#home'
- const landing=['#home','#/','#main'].includes(h)||/^#topic-[0-7]$/.test(h)
+ const h=['','#desk','#/','#main'].includes(location.hash)?'#home':location.hash
+ const landing=h==='#home'||/^#topic-[0-7]$/.test(h)
  const home=landing||['#tools','#candles'].includes(h)||/^#practice-[0-3]$/.test(h)
  const path=/^#read-([012])-(\d+)$/.exec(h)
  const picked=path&&all[path[1]][path[2]]
@@ -231,6 +229,7 @@ function route(){
  for(const a of root.querySelectorAll('.dbtop a'))a.setAttribute('aria-current',a.hash===h?'page':'false')
  for(const el of document.querySelectorAll('.open-room'))el.classList.remove('open-room')
  $('#classroom').scrollTop=0
+
  if(landing)overview($('#classroom'),h,all)
  else if(home)classroom($('#classroom'),h)
  else if(tab>=0){
@@ -254,6 +253,9 @@ function route(){
   if(!r&&target)target.scrollIntoView({behavior:'instant'})
  }
  if(active)window.scrollTo(0,0)
+}
+$('.dbtop a[href="#home"]').onclick=()=>{
+ if(location.hash==='#home')route()
 }
 window.addEventListener('hashchange',route,true)
 route()
