@@ -69,6 +69,7 @@ jobs:
           trap 'kill "$root_pid" "$sub_pid" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8080/ >/dev/null
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8081/Chart-Edu/ >/dev/null
+          python tests/desk_browser.py http://127.0.0.1:8080/
           python tests/browser.py http://127.0.0.1:8080/
           python tests/browser.py http://127.0.0.1:8081/Chart-Edu/
           python tests/observatory_browser.py http://127.0.0.1:8080/

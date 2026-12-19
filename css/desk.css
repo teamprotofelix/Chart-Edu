@@ -1,0 +1,60 @@
+html.desk-active{overflow:hidden}
+.desk-active body>:not(#deskbook,script,dialog,template){display:none!important}
+#deskback:not([hidden]){position:fixed;bottom:16px;left:14px;z-index:80;background:#14354a;color:white;border-radius:24px;padding:12px 18px}
+#deskbook:not([hidden]){display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;background:#eef3f7;color:#18334a;font:16px/1.5 system-ui,sans-serif;--edge:#dae4eb;--paper:white;--soft:#526979;--pick:#dff4ef;--brand:#06685d}
+html[data-theme=dark] #deskbook{background:#091827;color:#edf6ff;--edge:#344858;--paper:#12283a;--soft:#aac5da;--pick:#154945;--brand:#87efdb}
+#deskbook *{box-sizing:border-box;min-width:0;min-height:0;letter-spacing:normal}
+#deskbook [hidden]{display:none!important}
+#deskbook :is(button,a,input){display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--edge);border-radius:13px;background:var(--paper);color:inherit;font:600 14px/1.4 system-ui;text-decoration:none;cursor:pointer;box-shadow:none;transform:none}
+#deskbook :is(button,a):hover,#deskbook [aria-pressed=true]{background:var(--pick);color:var(--brand);border-color:var(--brand)}
+#deskbook :disabled{opacity:.4;cursor:default}
+#deskbook :focus-visible{outline:3px solid #ed983c;outline-offset:-3px}
+#deskbook .dbrow,#deskbook .dbtop{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#deskbook b{flex:1}
+#deskbook .dbtop{padding:12px 3%;background:#10283e;color:white}
+#deskbook .dbtop strong{letter-spacing:2px}
+#deskbook i{color:#69e1c8;font:24px system-ui}
+#deskbook .dbtop a{color:#e5f4ff;background:#203e56;border-color:#39566b}
+#deskbook .dbtop span{color:#a8bdcc;font-size:14px}
+#deskbook .dbwork{display:grid;grid-template-columns:290px 1fr;gap:24px;width:min(100%,1600px);margin:auto;height:100%;padding:20px}
+#deskbook aside,#deskbook article{background:var(--paper);border:1px solid var(--edge);border-radius:22px;padding:18px;box-shadow:0 10px 30px #18375408}
+#deskbook aside{display:grid;grid-template-rows:auto auto auto 1fr auto;gap:10px;overflow:auto}
+#deskbook #dbtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+#deskbook #dbtabs button{padding:2px}
+#deskbook #dblist{overflow:auto}
+#deskbook .dbitem{display:grid;text-align:left;justify-content:stretch;width:100%;margin:0 0 6px;height:62px}
+#deskbook .dbitem>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#deskbook small,#deskbook output{font:500 13px/1.5 system-ui;color:var(--soft)}
+#deskbook .dbstage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px}
+#deskbook #dbsheet{display:grid;gap:12px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#deskbook article{overflow:auto;padding:clamp(16px,3vw,44px);display:flex;flex-direction:column;align-items:start;gap:12px}
+#deskbook article>*{flex:none}
+#deskbook article h2{font:750 clamp(22px,2.4vw,36px)/1.25 system-ui;margin:0;color:inherit;word-break:keep-all}
+#deskbook p{margin:0;color:inherit;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+#deskbook article small:first-child{color:var(--brand);font-weight:700}
+#deskbook article canvas{width:100%;flex:1;min-height:120px;background:#10283e;border-radius:16px;cursor:crosshair}
+#deskbook .dbprimary{background:#096c60;color:white;padding:12px 22px;border:0}
+#deskbook .dbnote{padding:14px;background:var(--pick);border-radius:12px}
+#deskbook:not(.picking) #dbclose,#deskbook #dbopen{display:none}
+@media(max-width:900px),(max-height:550px){
+ #deskbook .dbwork{grid-template-columns:1fr;padding:10px;position:relative}
+ #deskbook aside{display:none}
+ #deskbook.picking aside{display:grid;position:absolute;inset:6px;z-index:2}
+ #deskbook.picking .dbstage{visibility:hidden}
+ #deskbook #dbopen,#deskbook #dbclose{display:flex}
+ #deskbook .dbtop span{display:none}
+ #deskbook .dbtop strong{font-size:12px;letter-spacing:0}
+ #deskbook .dbtop i{display:none}
+ #deskbook .dbrow,#deskbook .dbtop{gap:4px}
+ #deskbook :is(button,a){padding:7px;font-size:13px}
+ #deskbook .dbstage{gap:8px}
+ #deskbook #dbsheet.double{grid-auto-flow:row;grid-template-rows:repeat(2,minmax(0,1fr))}
+ #deskbook .double article{gap:3px;padding:10px}
+ #deskbook .double article h2{font-size:17px}
+ #deskbook .double article p{font-size:13px}
+ #deskbook .double article canvas{min-height:70px}
+ #deskbook #dbwhere{font-size:11px}
+ #deskbook .dbtop{padding:5px 8px}
+ #deskbook .dbprimary{padding:10px}
+}
+@media(max-height:550px){#deskbook #dbsheet.double{grid-auto-flow:column;grid-template-rows:1fr}#deskbook aside{grid-template-rows:auto auto auto minmax(68px,1fr) auto}}

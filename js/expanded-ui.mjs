@@ -8,7 +8,7 @@ function shuffle(xs){const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.
 const lessonIds=data.lessons.map(l=>l.id),progress=new Map();
 const safeState=()=>{try{return readExpanded(localStorage,lessonIds);}catch{return null;}};
 function change(fn){try{const state=updateExpanded(localStorage,lessonIds,fn);window.dispatchEvent(new Event("atlas-expanded"));return state;}catch(e){window.dispatchEvent(new Event("atlas-storage-error"));return null;}}
-window.ATLAS_EXPANDED=Object.freeze({state:safeState});
+window.ATLAS_EXPANDED=Object.freeze({state:safeState,toggleTerm:name=>data.glossary.some(t=>t[0]===name)&&change(s=>({...s,termFavorites:toggle(s.termFavorites,name)}))});
 function toggle(list,value){return list.includes(value)?list.filter(x=>x!==value):[...list,value];}
 
 for(const c of data.courses){
