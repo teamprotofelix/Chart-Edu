@@ -1,8 +1,26 @@
+import time
 import sys
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as w:
     browser = w.chromium.launch()
+    for suffix in ['','#home','#desk','#read-0-0','#observatory']:
+     p=browser.new_page(service_workers='block')
+     p.add_init_script("""window.framesSeen=[];function sample(){
+      const visible=q=>document.querySelector(q)?.checkVisibility({visibilityProperty:true})
+      if(visible('#main')||visible('.welcome')||visible('#dbsheet'))framesSeen.push([visible('#main'),visible('.welcome'),visible('#dbsheet')])
+      requestAnimationFrame(sample)
+     } requestAnimationFrame(sample)""")
+     def slow(r):
+      time.sleep(.7)
+      r.continue_()
+     p.route('**/desk.mjs',slow)
+     p.goto(sys.argv[1]+suffix)
+     p.wait_for_timeout(250)
+     expected = 0 if suffix == '#observatory' else 2 if suffix == '#read-0-0' else 1
+     frames = p.evaluate('framesSeen')
+     assert frames and all(frame[expected] and sum(bool(v) for v in frame)==1 for frame in frames), suffix
+     p.close()
     # Check the response before any module runs, including stale bookmarks.
     for suffix in ("", "#home", "#desk"):
         cold = browser.new_page(java_script_enabled=False)
@@ -36,8 +54,8 @@ with sync_playwright() as w:
         assert not p.locator(".choices").count()
         for i in range(8):
             p.tap(f".topics a[href='#topic-{i}']")
-            p.wait_for_selector(".results a")
-            p.tap(".introline a")
+            p.wait_for_selector("#drawer .results a")
+            p.tap("#drawer .introline a")
             p.wait_for_selector(".topics:not(.results) a")
         p.fill(".overview input","배당금")
         p.locator(".results a").first.tap()
@@ -51,13 +69,26 @@ with sync_playwright() as w:
             assert not p.locator(".onward a").count()
             p.locator(".choices button").nth(answer).tap()
             if i<3: p.tap(".onward a")
-        p.tap(".dbtop a[href='#topic-3']")
+        p.tap(".dbtop a[href='#home']")
+        p.tap(".topics a[href='#topic-3']")
         p.tap(".results a[href='#read-0-0']")
         p.wait_for_selector('#deskbook canvas')
         assert p.eval_on_selector('#deskbook','n=>n.scrollWidth<=innerWidth && n.scrollHeight<=innerHeight')
+        p.tap('.magnify [aria-label="차트 확대"]')
+        assert p.inner_text(".magnify output")=="200%"
+        p.get_by_text('크게 보기',exact=True).click()
+        p.wait_for_selector(".focuschart canvas")
+        p.get_by_text('← 학습으로',exact=True).click()
         p.tap('#dbcompare')
         p.locator('.dbitem').first.tap()
         assert p.locator('#dbsheet article').count()==2
+        p.tap('#shelf')
+        p.locator('#dbtabs button',has_text='레슨').tap()
+        p.locator('.dbitem').first.tap()
+        p.tap('.dbprimary')
+        p.locator('#tabs button',has_text='이동평균선 교차').tap()
+        p.wait_for_selector('#dbsheet.double')
+        assert p.locator('.magnify output').first.inner_text()=='200%'
         p.tap('.dbprimary')
         p.tap('#dbcompare')
         for tab in ['용어','복습','레슨']:
@@ -74,7 +105,7 @@ with sync_playwright() as w:
                 assert p.is_visible("#dbsheet button")
                 p.tap('#dbsheet button')
         p.tap('.dbprimary')
-        p.tap('.dbprimary')
+        p.get_by_text('연습 문제로 이동',exact=True).click()
         p.locator('#dbsheet button').first.tap()
         p.wait_for_selector('#dbsheet .dbnote')
         p.tap('#deskbook a:not(.wordmark)[href="#home"]')

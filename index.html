@@ -13,7 +13,15 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="pwa/icon-180.png">
-  <script src="js/foundation/theme-init.js"></script>
+  <style>
+html.desk-active body>:not(#deskbook,script,dialog,template){display:none!important}
+html.opening #deskbook{visibility:hidden}
+</style>
+<script>if(!['','#home','#desk','#main','#/'].includes(location.hash)){
+ document.documentElement.classList.add('opening')
+ window.addEventListener('load',()=>document.documentElement.classList.remove('opening'),{once:true})
+}</script>
+<script src="js/foundation/theme-init.js"></script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="academy.css">
   <link rel="stylesheet" href="css/foundation.css">
@@ -37,14 +45,17 @@
 </head>
 <body>
 <section id="deskbook" aria-label="차트 학습실">
-<nav class="dbtop" aria-label="학습 메뉴"><strong class="wordmark">CHART ATLAS</strong><a href="#home" aria-current="page">학습 홈</a><a href="#study">레슨</a><a href="#topic-3">전략</a><a href="#words">용어</a><a href="#tools">실습 도구</a><a class="arena-open" href="#/replay">실전 훈련</a></nav>
+<nav class="dbtop" aria-label="학습 메뉴">
+<a class="atlaslogo" href="#home" aria-label="학습 홈"><img src="favicon.svg" alt="" width="30" height="30">CHART ATLAS</a>
+<button id="shelf">▤ 카드 꺼내기</button><a href="#tools">실습 도구</a><a class="arena-open" href="#/replay">▷ 실전 훈련</a>
+</nav>
 <div id="classroom">
   <div class="overview" id="home">
     <p id="home-update" role="status" hidden></p>
     <div class="welcome">
-      <strong>CHART ATLAS</strong>
-      <h1>차트를 읽고, 투자 판단을 연습하세요</h1>
-      <p>투자 기초부터 가상 매매까지, 원하는 분야를 선택하세요.</p>
+      <strong>CHART ATLAS　 /　 INVESTMENT ACADEMY</strong>
+      <h1>오늘은 어떤 차트를 읽어 볼까요?</h1>
+      <p>분야를 누르면 학습 카드가 열립니다. 차트를 확대하고 두 전략을 나란히 비교해 보세요.</p>
     </div>
     <div class="introline">
       <input type="search" aria-label="자료 검색" placeholder="레슨 180 · 전략 50 · 용어 200 검색">
