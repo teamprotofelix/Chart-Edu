@@ -149,6 +149,8 @@ with sync_playwright() as pw:
     shot('strategy')
     answer()
     click('나가기')
+    expect(page).to_have_url(url+"#/strategies")
+    expect(library).to_be_visible()
     library.get_by_text('전략 설계',exact=True).click()
     library.get_by_text('전략 저장',exact=True).click()
     library.get_by_text('저장 전략으로 실전 훈련').click()
@@ -172,5 +174,8 @@ with sync_playwright() as pw:
         click('판단 요약')
         click('판단 확정')
         click('훈련소')
+    click("나가기")
+    expect(page).to_have_url(url+"#/strategies")
+    expect(library).to_be_visible()
     assert not errors,errors
     print('PASS replay Chromium, 7 viewports, touch, offline, strategy and session flows',url)

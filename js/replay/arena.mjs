@@ -93,16 +93,26 @@ const mast = group(
   ),
 );
 root.append(mast, warning, main);
+// Keep the return destination on the replay history entry, including on reload.
+const returnRoutes = new Set(["#/strategies", "#topic-4", "#tools", "#desk", "#study", "#words", "#review"]);
+function destination(hash) {
+  return returnRoutes.has(hash) || /^#(?:topic-[0-7]|read-[012]-[0-9]+|practice-[0-3])$/.test(hash)
+    ? hash : "#home";
+}
 root.onclose = () => {
   if (root.open) return;
   reset();
   if (location.hash.startsWith("#replay") || location.hash === "#/replay")
-    location.hash = "home";
+    location.hash = destination(history.state?.replayReturn);
 };
-function route() {
+function route(event) {
   if (location.hash !== "#/replay" && !/^#replay($|\/)/.test(location.hash)) {
     if (root.open) root.close();
     return;
+  }
+  if (event?.oldURL && !root.open && !history.state?.replayReturn) {
+    const replayReturn = destination(new URL(event.oldURL).hash);
+    history.replaceState({...history.state, replayReturn}, "");
   }
   if (!root.open) root.showModal();
   home(byId(location.hash.split("/")[1]));
