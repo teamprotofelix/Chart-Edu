@@ -1,3 +1,5 @@
+import {classroom,overview} from './classroom.mjs'
+import {resolveRoute} from './foundation/foundation.mjs'
 import {strategies} from './strategies/catalog.mjs'
 import {preset,caseRows,otherCases} from './strategies/cases.mjs'
 
@@ -8,12 +10,13 @@ const all=[strategies.map(s=>({title:s.title.ko,sub:s.title.en,s})),lessons.map(
 let type=0,page=0,current=all[0][0],pair=null,step=0,choosing=false,answer=null
 
 root.innerHTML=`
-<div class="dbtop"><strong><i>▥</i> CHART ATLAS</strong><span>학습 스케치북</span><b></b><a class="arena-open" href="#/replay">▷ 실전 훈련</a><a href="#home">전체 메뉴 ↗</a></div>
+<nav class="dbtop" aria-label="학습 메뉴"><strong class="wordmark">CHART ATLAS</strong><a href="#home">학습 홈</a><a href="#study">레슨</a><a href="#desk">전략</a><a href="#words">용어</a><a href="#tools">실습 도구</a><a class="arena-open" href="#/replay">실전 훈련</a></nav>
+<div id="classroom"></div>
 <div class="dbwork">
 <aside><div class="dbrow"><strong id="dbpick">학습 카드</strong><b></b><button id="dbclose">닫기 ×</button></div>
 <div id="dbtabs"></div><input type="search" aria-label="학습 카드 검색" placeholder="이름으로 검색">
 <div id="dblist"></div><div class="dbrow"><button id="dbprev" aria-label="이전 카드 목록">‹</button><output></output><button id="dbnext" aria-label="다음 카드 목록">›</button></div></aside>
-<div class="dbstage"><div class="dbrow"><button id="dbopen">＋ 카드 선택</button><small id="dbwhere"></small><b></b><button id="dbcompare"></button></div>
+<div class="dbstage"><div class="dbrow"><button id="dbopen">목록 찾기</button><small id="dbwhere"></small><b></b><button id="dbcompare"></button></div>
 <div id="dbsheet"></div><div class="dbrow" id="dbfoot"></div></div></div>`
 const $=q=>root.querySelector(q), search=$('input')
 function node(tag,label,cls=''){
@@ -48,9 +51,10 @@ function list(){
  }))
  const cards=items.slice(page*size,(page+1)*size).map(x=>{
   const n=button('',()=>{
+   if(!choosing&&location.hash.startsWith('#read-')&&current!==x){location.hash='read-'+(type===3?2:type)+'-'+all[type===3?2:type].indexOf(x);return}
    if(choosing)pair=x
    else {current=x;pair=null}
-   step=0;answer=null;close();render()
+   step=type===3?1:0;answer=null;close();render()
   },'dbitem')
   n.append(node('strong',x.title),node('small',x.sub))
   n.title=x.title
@@ -162,14 +166,20 @@ function render(){
   if(item.s){
    const a=item.s
    box.append(node('p',[a.principle,a.failure,a.invalidation][step]))
-   if(step!==2)graph(box,a)
+   if(step!==2){
+    graph(box,a)
+    box.append(node('small',step?'실패 이유를 읽고 다음 단계에서 판단 기준을 확인하세요.':'다음 단계에서 같은 전략이 실패하는 사례를 비교하세요.'))
+   }
    else{
     box.append(node('p',a.risk))
     for(const id of a.lessonIds)box.append(link('관련 수업 · '+lessons.find(x=>x.id===id)?.title,'#/lesson/'+id))
    }
   }else if(l){
    if(step===0)box.append(node('p',l.intro),node('p',l.subtitle,'dbnote'))
-   if(step===1)for(const point of l.points)box.append(node('p','• '+point))
+   if(step===1){
+    for(const point of l.points)box.append(node('p','• '+point))
+    for(const [name,value] of [['계산과 기준',l.formula],['활용',l.usage],['주의',l.trap],['직접 해보기',l.task]])if(value)box.append(node('p',name+' · '+value))
+   }
    if(step===2){
     box.append(node('p',l.quiz.question))
     l.quiz.options.forEach((opt,i)=>{
@@ -196,20 +206,84 @@ function render(){
  }
  foot.replaceChildren()
  if(step)foot.append(button('← 이전',()=>{step--;render()}))
- else if(s)foot.append(link('차트 작도 ↗','#observatory'))
+ else if(s)foot.append(link('작도 실습실 ↗','#observatory'))
  foot.append(node('b',''))
  const next=stages[step+1]
  foot.append(button(next?next+' →':'다른 카드 고르기',()=>{if(next){step++;render()}else open()},'dbprimary'))
 }
+const pages=['#desk','#study','#words','#review']
+let last=''
 function route(){
- const active=['','#desk'].includes(location.hash)
+ const h=location.hash||'#home'
+ const landing=['#home','#/','#main'].includes(h)||/^#topic-[0-7]$/.test(h)
+ const home=landing||['#tools','#candles'].includes(h)||/^#practice-[0-3]$/.test(h)
+ const path=/^#read-([012])-(\d+)$/.exec(h)
+ const picked=path&&all[path[1]][path[2]]
+ const tab=picked?Number(path[1]):pages.indexOf(h)
+ const active=home||tab>=0
+ const html=document.documentElement
+ html.classList.toggle('desk-active',active)
+ html.classList.toggle('one-room',!active)
  root.hidden=!active
  back.hidden=active
- document.documentElement.classList.toggle('desk-active',active)
- if(active){list();render()}
- else if(location.hash==='#observatory'||location.hash==='#home'){
-  document.getElementById(location.hash.slice(1))?.scrollIntoView()
+ $('.dbwork').hidden=tab<0
+ $('#classroom').hidden=!home
+ for(const a of root.querySelectorAll('.dbtop a'))a.setAttribute('aria-current',a.hash===h?'page':'false')
+ for(const el of document.querySelectorAll('.open-room'))el.classList.remove('open-room')
+ $('#classroom').scrollTop=0
+ if(landing)overview($('#classroom'),h,all)
+ else if(home)classroom($('#classroom'),h)
+ else if(tab>=0){
+  if(picked||h!==last||type!==tab){
+   type=tab;step=tab===3?1:0;pair=null;answer=null;page=0;search.value=''
+   current=picked||(tab===3?all[2].find(x=>favorites().includes(x.title))||all[2][0]:all[tab][0])
+   close()
+  }
+  if(picked)page=Math.floor(Number(path[2])/Math.max(1,Math.min(8,Math.floor($('#dblist').clientHeight/68))))
+  list();render()
+  if(!picked&&$('#dbopen').offsetWidth)open()
+  last=h
+ }else{
+  const r=resolveRoute(h)
+  let target=document.getElementById(r?.target||h.slice(1))
+  if(r?.lessonId)target=document.getElementById('academy-rooms')
+  const room=target?.closest('main > section')||document.getElementById('academy-rooms')
+  room.classList.add('open-room')
+  if(target?.matches('.foundation-room'))target.classList.add('open-room')
+  if(room.id==='curriculum')room.classList.toggle('courses',h==='#expanded-courses'||h==='#expanded-paths')
+  if(!r&&target)target.scrollIntoView({behavior:'instant'})
  }
+ if(active)window.scrollTo(0,0)
 }
 window.addEventListener('hashchange',route,true)
 route()
+
+// Keep the existing filters and deep links, but limit each result set to one spread.
+function paginate(grid){
+ let page=0
+ const bar=node('div','','spread')
+ const prev=button('← 이전',()=>{page--;update()})
+ const next=button('다음 →',()=>{page++;update()})
+ const count=node('output','')
+ bar.append(prev,count,next)
+ grid.before(bar)
+ function update(){
+  const size=innerWidth<640?2:6
+  const total=Math.ceil(grid.children.length/size)
+  page=Math.max(0,Math.min(page,total-1))
+  bar.hidden=total<=1
+  prev.disabled=page===0;next.disabled=page>=total-1
+  count.textContent=(page+1)+' / '+total
+  Array.from(grid.children).forEach((card,i)=>card.classList.toggle('off-page',Math.floor(i/size)!==page))
+ }
+ new MutationObserver(()=>{page=0;update()}).observe(grid,{childList:true})
+ if(grid.id)window.addEventListener('resize',update)
+ update()
+}
+for(const id of ['glossary-grid','lessons-grid','expanded-paths','expanded-courses']){
+ const grid=document.getElementById(id)
+ if(grid)paginate(grid)
+}
+document.addEventListener('atlas-strategy-grid',e=>paginate(e.target))
+const initialGrid=document.querySelector('#strategy-library .strategy-grid')
+if(initialGrid)paginate(initialGrid)
