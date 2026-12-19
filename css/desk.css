@@ -176,3 +176,35 @@ html[data-theme=dark] #deskbook{background:#091827;color:#edf6ff;--edge:#344858;
  #deskbook .dbtop a{white-space:nowrap;font-size:11px}
  #classroom .overview input::placeholder{font-size:13px}
 }
+#classroom .welcome{
+ background:linear-gradient(95deg,#081f33 3%,#09223bea 38%,#09223b22),url('../assets/observatory-hero.webp') right 52%/cover;
+ border-radius:22px;color:#fff;padding:clamp(20px,3vh,36px) 3%
+}
+#classroom .welcome strong{font-size:13px;letter-spacing:.16em;color:#83eed7}
+#classroom .welcome h1{font-size:clamp(24px,2.7vw,42px);margin:6px 0}
+#classroom .welcome p{color:#deedf7}
+#classroom #home .introline input{flex:1}
+#classroom #home .introline a{height:52px}
+@media(max-height:810px){
+ #classroom:has(#home){padding-block:12px}
+ #classroom #home{gap:12px}
+ #classroom #home .topics a{padding:14px}
+}
+@media(max-width:900px){
+ #classroom .welcome{padding:16px;border-radius:15px}
+ #classroom .welcome h1{font-size:20px}
+ #classroom .welcome p{font-size:13px}
+ #classroom #home .introline input::placeholder{font-size:12px}
+ #classroom #home .introline a{height:44px;font-size:12px}
+ #classroom #home .topics a{padding:10px}
+}
+@media(max-width:650px) and (max-height:750px){
+ #classroom #home{gap:7px}
+ #classroom .welcome{padding:9px 12px}
+ #classroom .welcome h1{font-size:16px;margin:0}
+ #classroom .welcome p{display:none}
+ #classroom #home .topics a{padding:6px;gap:2px}
+ #classroom #home .topics:not(.results) strong{font-size:14px}
+ #classroom #home .topics:not(.results) svg{width:21px}
+ #classroom #home .topics:not(.results) span{font-size:10px}
+}

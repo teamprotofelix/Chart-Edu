@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="desk-active">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,7 +36,35 @@
 <link rel="stylesheet" href="css/desk.css"><script type="module" src="js/desk.mjs"></script>
 </head>
 <body>
-<section id="deskbook" hidden aria-label="차트 학습실"></section><a id="deskback" href="#home" hidden>← 학습 홈</a>
+<section id="deskbook" aria-label="차트 학습실">
+<nav class="dbtop" aria-label="학습 메뉴"><strong class="wordmark">CHART ATLAS</strong><a href="#home" aria-current="page">학습 홈</a><a href="#study">레슨</a><a href="#topic-3">전략</a><a href="#words">용어</a><a href="#tools">실습 도구</a><a class="arena-open" href="#/replay">실전 훈련</a></nav>
+<div id="classroom">
+  <div class="overview" id="home">
+    <p id="home-update" role="status" hidden></p>
+    <div class="welcome">
+      <strong>CHART ATLAS</strong>
+      <h1>차트를 읽고, 투자 판단을 연습하세요</h1>
+      <p>투자 기초부터 가상 매매까지, 원하는 분야를 선택하세요.</p>
+    </div>
+    <div class="introline">
+      <input type="search" aria-label="자료 검색" placeholder="레슨 180 · 전략 50 · 용어 200 검색">
+      <a href="#/my-academy">내 학습 기록 ↗</a>
+    </div>
+    <div class="topics">
+      <a href="#topic-0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5Q8 3 12 7Q16 3 21 5V20Q16 18 12 21Q8 18 3 20ZM12 7V21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><strong>투자 기초와 과정</strong><span>기초부터 단계별 평가까지</span></a>
+      <a href="#topic-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3V8M6 16V21M3 8H9V16H3ZM17 2V5M14 5H20V13H14ZM17 13V19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><strong>차트 읽는 법</strong><span>캔들 · 패턴 · 가격 구조</span></a>
+      <a href="#topic-2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H21M6 15L11 10L14 13L21 5M16 5H21V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><strong>차트 분석과 작도</strong><span>추세선 · 시간봉 · 지표</span></a>
+      <a href="#topic-3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L22 7L12 12L2 7ZM2 12L12 17L22 12M2 17L12 22L22 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><strong>투자 전략</strong><span>50개 전략과 실패 사례</span></a>
+      <a href="#topic-4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7A10 10 0 1 1 3 15M4 2V8H10M10 8L16 12L10 16Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><strong>실전 훈련</strong><span>리플레이 · 가상 매매</span></a>
+      <a href="#topic-5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9L12 3L22 9ZM5 12V18M12 12V18M19 12V18M2 21H22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><strong>기업과 금융상품</strong><span>기업 가치 · ETF · 파생상품</span></a>
+      <a href="#topic-6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L21 6V11Q21 18 12 22Q3 18 3 11V6ZM8 12L11 15L16 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><strong>위험관리</strong><span>손익 · 투자 비중 · 퀀트</span></a>
+      <a href="#topic-7"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H16V20H3ZM7 8H12M7 12H11M19 5H22M19 10H22M19 15H22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><strong>금융 용어</strong><span>200개 개념과 복습</span></a>
+    </div>
+    <div class="turn" hidden><button>← 이전</button><output aria-live="polite"></output><button>다음 →</button></div>
+    <noscript>학습 자료를 열려면 JavaScript를 켜 주세요.</noscript>
+  </div>
+</div>
+</section><a id="deskback" href="#home" hidden>← 학습 홈</a>
   <a class="skip-link" href="#main">본문 바로가기</a>
   <div id="foundation-save-alert" hidden><span id="foundation-save-message" role="alert"></span><button type="button" id="foundation-save-dismiss">닫기</button></div>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -63,20 +91,6 @@
     <a href="#curriculum">커리큘럼</a><a href="#laboratory">차트 실습실</a><a href="#patterns">캔들 도감</a><a href="#dojo">캔들 문제은행</a><a href="#products">ETF·선물</a><a href="#challenge">실전 챌린지</a><a href="#glossary">용어 사전</a>
   </nav>
   <main id="main">
-    <section class="hero section" id="home">
-      <div class="hero-art" role="img" aria-label="별빛 아래에서 캔들차트가 상승하는 미래적 관측소 이미지"></div>
-      <div class="hero-gradient"></div>
-      <div class="hero-inner container">
-        <div class="eyebrow"><span class="pulse-dot"></span> MARKET LITERACY ACADEMY <span class="eyebrow-line"></span> 01 / LEARN TO SEE</div>
-        <h1>시장은 숫자로 말하고,<br><em>우리는 차트로 읽습니다.</em></h1>
-        <p>캔들 하나에서 시작해 추세·지표·ETF·커버드콜·선물까지.<br>외우는 기술적 분석이 아닌, <strong>직접 관찰하고 판단하는 공부</strong>를 시작하세요.</p>
-        <div class="hero-actions"><a class="btn btn-primary" href="#curriculum">나의 학습 시작하기 <span>↗</span></a><a class="btn btn-outline" href="#laboratory"><span class="play-icon">▶</span> 인터랙티브 차트 체험</a></div>
-        <div class="hero-mini"><a class="legacy-arena" href="#/replay">▶ 실전 훈련소 · Market Replay Arena</a></div>
-        <div class="hero-mini"><div class="mini-icon">✦</div><span>하나의 정답보다 중요한 것<br><b>근거가 있는 판단 습관</b></span></div>
-      </div>
-      <div class="hero-bottom container"><span>SCROLL TO EXPLORE <b>↓</b></span><span>NO SIGN-UP · NO API KEYS · 100% LOCAL LEARNING</span></div>
-    </section>
-
     <section id="academy-rooms" class="section container" aria-labelledby="academy-rooms-title">
       <div class="section-kicker">ACADEMY FOUNDATION</div>
       <h2 id="academy-rooms-title" class="section-heading">8개 전문 교육관</h2>
