@@ -208,3 +208,87 @@ html[data-theme=dark] #deskbook{background:#091827;color:#edf6ff;--edge:#344858;
  #classroom #home .topics:not(.results) svg{width:21px}
  #classroom #home .topics:not(.results) span{font-size:10px}
 }
+/* Continuous workspace and slide-out catalogue */
+#deskbook:not([hidden]){
+ background-color:var(--paper);background-image:radial-gradient(#86a2bd44 1px,transparent 1px);background-size:19px 19px
+}
+#deskbook .dbtop{display:flex;background:var(--paper);color:inherit;border-bottom:1px solid var(--edge);padding:8px 3%;gap:10px}
+#deskbook .dbtop a,#deskbook .dbtop button{background:transparent;border:none;color:inherit;gap:8px}
+#deskbook .dbtop .atlaslogo{font-weight:900;letter-spacing:1px;margin-right:auto;padding:0}
+#deskbook .dbtop #shelf,#deskbook .dbtop a:hover{background:var(--pick);color:var(--brand)}
+#deskbook .dbtop .arena-open{background:#08685e;color:white}
+#classroom .welcome{box-shadow:0 12px 34px #122c4526;background-position:center,right 55%}
+#classroom #home .topics a{box-shadow:0 7px 15px #15365b0b,inset 0 -4px #7899ad14;border-radius:18px;transition:transform .18s,border-color .18s}
+#classroom .topics a:hover{transform:translateY(-3px);border-color:var(--brand)}
+#classroom #home .topics a:after{content:'＋';font-size:19px;font-weight:400}
+#deskbook #drawer,#deskbook .dbwork aside{
+ position:fixed;inset:0 auto 0 0;margin:0;width:min(410px,100%);max-width:100%;
+ height:100dvh;max-height:100dvh;border:0;border-radius:0 22px 22px 0;
+ background:var(--paper);color:inherit;padding:18px;overflow:auto;box-shadow:14px 0 48px #041d3f21;z-index:8
+}
+#drawer::backdrop{background:#081b3255}
+#drawer .overview,#drawer .topics{display:grid;gap:10px}
+#drawer .introline,#drawer .turn{display:flex;align-items:center;justify-content:space-between}
+#drawer h1{font:750 21px system-ui;color:inherit}
+#deskbook #drawer .topics a{flex-direction:column;align-items:start;gap:4px;min-height:66px;text-align:left}
+#drawer .topics span{font-size:13px;color:var(--soft);font-weight:400}
+#deskbook .dbwork{grid-template-columns:minmax(0,1fr);padding:12px;width:min(100%,1480px)}
+#deskbook .dbwork aside{display:none}
+#deskbook.picking .dbwork aside{display:grid}
+#deskbook.picking .dbstage{visibility:visible}
+#deskbook.picking .dbstage:after{content:'';position:fixed;inset:0;background:#081b3244;z-index:7}
+#deskbook #dbopen,#deskbook #dbclose{display:flex}
+#deskbook .dbstage{grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px}
+#tabs,.magnify{display:flex;gap:6px;align-items:center;max-width:100%;overflow-x:auto;white-space:nowrap}
+#tabs{position:relative}
+#deskbook #tabs button,#deskbook .magnify button{flex:none;padding:6px 12px}
+#deskbook #tabs button[aria-pressed=true]{background:#096c60;color:white}
+#deskbook .magnify output{min-width:40px;text-align:center}
+#deskbook .focuschart[open]{display:flex;flex-direction:column;gap:10px;background:var(--paper);width:98vw;height:98dvh;max-width:none;max-height:none;border:0;border-radius:18px;margin:auto;padding:12px}
+#deskbook .focuschart canvas{width:100%;flex:1;background:#10283e;border-radius:14px}
+#deskbook .focuschart::backdrop{background:#061326d9}
+#deskbook .dbstage article{padding:clamp(12px,2vw,26px);gap:8px}
+@media(prefers-reduced-motion:no-preference){
+ #drawer[open],#deskbook.picking .dbwork aside{animation:pull-out .24s ease-out}
+ #deskbook .dbstage article{animation:unfold .2s ease-out}
+}
+@keyframes pull-out{from{transform:translateX(-100%)}}
+@keyframes unfold{from{opacity:.55;transform:translateY(8px)}}
+@media(max-width:650px){
+ #deskbook .dbtop{gap:4px;padding:5px 8px}
+ #deskbook .dbtop .atlaslogo{font-size:0;gap:0}
+ #deskbook .dbtop a,#deskbook .dbtop button{font-size:12px;white-space:nowrap;padding:5px}
+ #deskbook .magnify button{padding:4px 7px}
+ #deskbook .dbwork{padding:6px}
+ #deskbook .dbstage .double article{padding:7px;gap:3px}
+ #deskbook .dbstage .double small{font-size:11px}
+ #deskbook .dbstage .double canvas{min-height:72px}
+ #deskbook .dbstage .double article small:last-child{display:none}
+ #deskbook .dbstage article h2{font-size:18px}
+ #deskbook .dbstage article p{font-size:14px}
+}
+#classroom #home .topics:not(.results) a{
+ --ink:#088473;isolation:isolate;overflow:hidden;
+ background:linear-gradient(130deg,color-mix(in srgb,var(--ink) 9%,var(--paper)),var(--paper) 78%)
+}
+#classroom #home .topics:not(.results) a:nth-child(2n){--ink:#3267be}
+#classroom #home .topics:not(.results) a:nth-child(3n){--ink:#7852bf}
+#classroom #home .topics:not(.results) a:nth-child(5n){--ink:#b4680e}
+#classroom #home .topics:not(.results) a:before{
+ content:'';position:absolute;z-index:-1;top:0;left:0;width:100%;height:4px;background:var(--ink)
+}
+#classroom #home .topics:not(.results) a:after{
+ color:var(--brand);font-size:18px;border-radius:50%;width:26px;height:26px;text-align:center;line-height:24px;background:var(--paper)
+}
+#classroom #home .topics:not(.results) svg{background:var(--ink);color:white;box-shadow:0 4px 12px #0c304422}
+#deskbook .dbtop .atlaslogo[aria-current=page]{background:transparent;color:inherit}
+#deskbook .dbitem{background:linear-gradient(110deg,var(--pick),var(--paper));border-left:4px solid var(--brand)}
+#deskbook #drawer .topics a{border-left:4px solid var(--brand);background:linear-gradient(110deg,var(--pick),var(--paper))}
+#deskbook #drawer .topics a:hover,#deskbook .dbitem:hover{border-color:var(--brand)}
+#deskbook #tabs button[aria-label]{padding:0;min-width:44px}
+#deskbook .dbnote{font-size:clamp(16px,2vw,24px);line-height:1.65}
+@media(max-width:650px){
+ #classroom #home .topics:not(.results) svg{border-radius:8px}
+ #classroom #home .topics:not(.results) a:before{height:2px}
+ #classroom #home .topics:not(.results) a:after{right:7px;top:5px}
+}
