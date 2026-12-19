@@ -36,7 +36,7 @@
 <link rel="stylesheet" href="css/desk.css"><script type="module" src="js/desk.mjs"></script>
 </head>
 <body>
-<section id="deskbook" hidden aria-label="학습 스케치북"></section><a id="deskback" href="#desk" hidden>← 스케치북</a>
+<section id="deskbook" hidden aria-label="차트 학습실"></section><a id="deskback" href="#home" hidden>← 학습 홈</a>
   <a class="skip-link" href="#main">본문 바로가기</a>
   <div id="foundation-save-alert" hidden><span id="foundation-save-message" role="alert"></span><button type="button" id="foundation-save-dismiss">닫기</button></div>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -217,7 +217,7 @@
   
 <section id="observatory" class="section container" aria-labelledby="obs-title">
  <div class="section-kicker">ADVANCED CHART OBSERVATORY · 개발 중</div>
- <h2 class="section-heading" id="obs-title">시장 구조를 관찰하는 <em>차트 스튜디오</em></h2>
+ <h2 class="section-heading" id="obs-title">차트 실습 · 봉을 선택하거나 작도 도구를 펼치세요</h2>
  <p>교육용 독립 모듈 초안. 실제 투자 신호가 아닙니다. 기존 실습실은 그대로 유지됩니다.</p>
  <div class="obs-tools"><label>데이터 범위<select id="obs-dataset-kind"><option value="minute">분봉 · 65거래일</option><option value="daily">독립 일봉 · 가상 5년</option></select></label><label>시나리오 <select id="obs-scenario"></select></label><label>Seed <input type="number" id="obs-seed" value="123" min="1" max="4294967295"></label><button id="obs-regenerate" type="button">생성</button><label>시간봉 <select id="obs-frame"></select></label><label>차트 <select id="obs-type"></select></label><label>지표 <select id="obs-indicator"></select></label><label>기간 <input id="obs-period" type="number" value="20" min="2" max="200"></label></div>
  <p id="obs-source" role="status"></p><div class="obs-tools"><button id="obs-dataset-save">데이터 기기 저장</button><button id="obs-dataset-load">저장 데이터 복원</button><button id="obs-dataset-delete">저장 데이터 삭제</button></div><p id="obs-dataset-status" role="status"></p>
